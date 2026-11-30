@@ -66,7 +66,6 @@ public partial class ExcelAddressBase
 	/// </summary>
 	/// <returns></returns>
 	public override string ToString() => _address;
-	string _firstAddress;
 	/// <summary>
 	/// returns the first address if the address is a multi address.
 	/// A1:A2,B1:B2 returns A1:A2

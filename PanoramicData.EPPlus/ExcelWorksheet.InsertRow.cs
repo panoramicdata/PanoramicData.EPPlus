@@ -2,6 +2,7 @@
 
 public partial class ExcelWorksheet
 {
+	private readonly object _structureLock = new();
 	/// <summary>
 	/// Inserts a new row into the spreadsheet.  Existing rows below the position are 
 	/// shifted down.  All formula are updated to take account of the new row.
@@ -32,7 +33,7 @@ public partial class ExcelWorksheet
 			throw new ArgumentOutOfRangeException("Can't insert. Rows will be shifted outside the boundries of the worksheet.");
 		}
 
-		lock (this)
+		lock (_structureLock)
 		{
 			_values.Insert(rowFrom, 0, rows, 0);
 			_formulas.Insert(rowFrom, 0, rows, 0);

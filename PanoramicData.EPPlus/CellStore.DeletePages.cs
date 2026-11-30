@@ -1,4 +1,4 @@
-﻿internal partial class CellStore<T>
+﻿internal partial class CellStoreColumns
 {
 	private void UpdatePageOffset(ColumnIndex column, int pagePos, int rows)
 	{
@@ -22,7 +22,7 @@
 			if (Math.Abs(column._pages[pagePos].Offset) > PageSize ||
 				Math.Abs(column._pages[pagePos].Rows[column._pages[pagePos].RowCount - 1].Index) > PageSizeMax) //Split or Merge???
 			{
-				CellStore<T>.ResetPageOffset(column, pagePos);
+				CellStoreColumns.ResetPageOffset(column, pagePos);
 			}
 		}
 	}
@@ -41,7 +41,7 @@
 				if (fromPage.IndexOffset + fromPage.Rows[fromPage.RowCount - 1].Index -
 					toPage.IndexOffset + toPage.Rows[0].Index <= PageSizeMax)
 				{
-					CellStore<T>.MergePage(column, pagePos - 1);
+					CellStoreColumns.MergePage(column, pagePos - 1);
 				}
 			}
 			else //No page after 

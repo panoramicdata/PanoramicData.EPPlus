@@ -4,6 +4,10 @@ public partial class ExcelWorksheet
 {
 	private Dictionary<int, int>? _columnStyles;
 
+	private void BeginColumnStyleMemo() => _columnStyles = [];
+
+	private void EndColumnStyleMemo() => _columnStyles = null;
+
 	// get StyleID without cell style for UpdateRowCellData
 	internal int GetStyleIdDefaultWithMemo(int row, int col)
 	{

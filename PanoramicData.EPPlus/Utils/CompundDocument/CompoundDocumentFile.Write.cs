@@ -475,11 +475,5 @@ internal partial class CompoundDocumentFile
 		bw.Write(_firstDIFATSectorLocation); //First DIFAT Sector Location
 		bw.Write(_numberofDIFATSectors);     //Number of DIFAT Sectors
 	}
-
-	public void Dispose()
-	{
-		_miniSectors = null;
-		_sectors = null;
-	}
 	#endregion
 }

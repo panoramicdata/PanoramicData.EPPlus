@@ -1,4 +1,4 @@
-﻿internal partial class CellStore<T>
+﻿internal partial class CellStoreColumns
 {
 	///
 	private static int DeleteCells(PageIndex page, int fromRow, int toRow, bool shift)

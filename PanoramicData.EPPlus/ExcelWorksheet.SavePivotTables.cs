@@ -67,8 +67,8 @@ public partial class ExcelWorksheet
 				"d:pivotCacheDefinition/d:cacheFields/d:cacheField", NameSpaceManager);
 		if (fields != null)
 		{
-			SetPivotCacheFieldNames(pt, fields, t);
-			SetPivotDataFieldNames(pt);
+			WorksheetPivotFieldNames.SetPivotCacheFieldNames(pt, fields, t);
+			WorksheetPivotFieldNames.SetPivotDataFieldNames(pt);
 		}
 	}
 

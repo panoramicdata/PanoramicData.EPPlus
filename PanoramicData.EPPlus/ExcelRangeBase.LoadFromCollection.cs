@@ -46,7 +46,7 @@ public partial class ExcelRangeBase
 	public ExcelRangeBase LoadFromCollection<T>(IEnumerable<T> Collection, bool PrintHeaders, TableStyles TableStyle, BindingFlags memberFlags, MemberInfo[]? Members)
 	{
 		var type = typeof(T);
-		var isSameType = ResolveCollectionMembers(type, memberFlags, ref Members);
+		var isSameType = RangeCollectionMembers.ResolveCollectionMembers(type, memberFlags, ref Members);
 
 		// create buffer
 		var values = new object[PrintHeaders ? Collection.Count() + 1 : Collection.Count(), Members.Length];
@@ -54,7 +54,7 @@ public partial class ExcelRangeBase
 		int col = 0, row = 0;
 		if (Members.Length > 0 && PrintHeaders)
 		{
-			col = WriteCollectionHeaders(values, Members);
+			col = RangeCollectionMembers.WriteCollectionHeaders(values, Members);
 			row++;
 		}
 

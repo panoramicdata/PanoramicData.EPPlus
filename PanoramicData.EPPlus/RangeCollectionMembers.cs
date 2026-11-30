@@ -4,9 +4,9 @@ using System.Reflection;
 
 namespace OfficeOpenXml;
 
-public partial class ExcelRangeBase
+internal static class RangeCollectionMembers
 {
-	private static bool ResolveCollectionMembers(Type type, BindingFlags memberFlags, ref MemberInfo[]? Members)
+	internal static bool ResolveCollectionMembers(Type type, BindingFlags memberFlags, ref MemberInfo[]? Members)
 	{
 		if (Members == null)
 		{
@@ -41,7 +41,7 @@ public partial class ExcelRangeBase
 	private static bool IsUnrelatedType(Type type, Type declaringType)
 		=> !TypeCompat.IsSubclassOf(type, declaringType) && !TypeCompat.IsSubclassOf(declaringType, type);
 
-	private static int WriteCollectionHeaders(object[,] values, MemberInfo[] Members)
+	internal static int WriteCollectionHeaders(object[,] values, MemberInfo[] Members)
 	{
 		var col = 0;
 		foreach (var t in Members)

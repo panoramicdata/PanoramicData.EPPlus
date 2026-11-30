@@ -142,6 +142,7 @@ public partial class ExcelRangeBase : ExcelAddress, IExcelCell, IDisposable, IEn
 
 	public void Dispose()
 	{
+		// Nothing to release: a range only references its worksheet, which is owned by the package.
 	}
 
 	CellsStoreEnumerator<ExcelCoreValue> _cellEnum;

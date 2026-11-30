@@ -1,6 +1,6 @@
 using OfficeOpenXml;
 
-internal partial class CellStore<T>
+internal partial class CellStoreColumns
 {
 	internal void Clear(int fromRow, int fromCol, int rows, int columns) => Delete(fromRow, fromCol, rows, columns, false);
 	internal void Delete(int fromRow, int fromCol, int rows, int columns) => Delete(fromRow, fromCol, rows, columns, true);

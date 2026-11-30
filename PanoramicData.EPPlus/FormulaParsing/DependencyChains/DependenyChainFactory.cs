@@ -320,7 +320,7 @@ internal static class DependencyChainFactory
 
 	private static ExcelNamedRange ResolveName(ExcelWorkbook wb, FormulaCell f, Token t)
 	{
-		ExcelAddressBase.SplitAddress(t.Value, out _, out var adrWs, out var adrName, f.ws == null ? "" : f.ws.Name);
+		ExcelAddressSplitter.SplitAddress(t.Value, out _, out var adrWs, out var adrName, f.ws == null ? "" : f.ws.Name);
 		if (string.IsNullOrEmpty(adrWs))
 		{
 			if (!wb.Names.ContainsKey(adrName))

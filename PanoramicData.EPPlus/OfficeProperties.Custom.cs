@@ -5,6 +5,7 @@ namespace OfficeOpenXml;
 
 public sealed partial class OfficeProperties
 {
+	private XmlDocument _xmlPropertiesCustom;
 	/// <summary>
 	/// Provides access to the XML document which holds the document's custom properties
 	/// </summary>

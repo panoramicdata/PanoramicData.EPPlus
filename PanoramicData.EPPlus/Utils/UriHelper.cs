@@ -26,7 +26,7 @@ internal static class UriHelper
 			s = source.Length - 2;
 		}
 
-		var file = target[t--];
+		var parts = new List<string> { target[t--] };
 
 		while (t >= 0)
 		{
@@ -41,16 +41,17 @@ internal static class UriHelper
 			}
 			else
 			{
-				file = target[t--] + "/" + file;
+				parts.Add(target[t--]);
 			}
 		}
 
 		for (var i = s; i >= 0; i--)
 		{
-			file = source[i] + "/" + file;
+			parts.Add(source[i]);
 		}
 
-		return new Uri(file, UriKind.RelativeOrAbsolute);
+		parts.Reverse();
+		return new Uri(string.Join("/", parts), UriKind.RelativeOrAbsolute);
 	}
 
 	internal static Uri GetRelativeUri(Uri WorksheetUri, Uri uri)

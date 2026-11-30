@@ -42,10 +42,8 @@ public partial class ExcelRangeBase
 			}
 		}
 
-		var comp = new Comp
+		var comp = new Comp(columns, descending)
 		{
-			columns = columns,
-			descending = descending,
 			cultureInfo = culture ?? CultureInfo.CurrentCulture,
 			compareOptions = compareOptions
 		};

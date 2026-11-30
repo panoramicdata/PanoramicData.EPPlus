@@ -21,7 +21,7 @@ public partial class ExcelWorksheet
 			throw new ArgumentException("Column out of range. Spans from 1 to " + ExcelPackage.MaxColumns.ToString(CultureInfo.InvariantCulture));
 		}
 
-		lock (this)
+		lock (_structureLock)
 		{
 			TrimColumnBeforeDelete(columnFrom);
 

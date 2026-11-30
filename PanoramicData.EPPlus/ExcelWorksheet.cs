@@ -106,11 +106,9 @@ public partial class ExcelWorksheet : XmlHelper, IEqualityComparer<ExcelWorkshee
 	internal int _maxCol;
 	internal ExcelPackage? _package;
 	private readonly Uri _worksheetUri;
-	private string _name;
 	private readonly int _sheetID;
 	private int _positionID;
 	private readonly string _relationshipID;
-	private XmlDocument _worksheetXml;
 	internal ExcelWorksheetView? _sheetView;
 	internal ExcelHeaderFooter _headerFooter;
 	/// <summary>

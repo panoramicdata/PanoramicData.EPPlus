@@ -54,7 +54,7 @@ public class Rank : ExcelFunction
 		if (_isAvg)
 		{
 			var st = Convert.ToInt32(ix);
-			while (l.Count > st && l[st] == number)
+			while (l.Count > st && l[st].Equals(number))
 			{
 				st++;
 			}
@@ -74,7 +74,7 @@ public class Rank : ExcelFunction
 		if (_isAvg)
 		{
 			var st = Convert.ToInt32(ix) - 1;
-			while (0 <= st && l[st] == number)
+			while (0 <= st && l[st].Equals(number))
 			{
 				st--;
 			}

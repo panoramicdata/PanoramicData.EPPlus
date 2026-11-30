@@ -7,7 +7,7 @@ public partial class ExcelWorksheet
 {
 	private void LoadColumns(XmlReader xr)
 	{
-		if (ReadUntil(xr, "cols", "sheetData"))
+		if (WorksheetXmlBlocks.ReadUntil(xr, "cols", "sheetData"))
 		{
 			while (xr.Read())
 			{

@@ -40,9 +40,6 @@ namespace OfficeOpenXml;
 /// </summary>
 public sealed partial class OfficeProperties : XmlHelper
 {
-	private XmlDocument _xmlPropertiesCore;
-	private XmlDocument _xmlPropertiesExtended;
-	private XmlDocument _xmlPropertiesCustom;
 
 	private readonly Uri _uriPropertiesCore = new("/docProps/core.xml", UriKind.Relative);
 	private readonly Uri _uriPropertiesExtended = new("/docProps/app.xml", UriKind.Relative);

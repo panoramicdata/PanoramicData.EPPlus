@@ -5,6 +5,7 @@ namespace OfficeOpenXml.Table.PivotTable;
 
 public partial class ExcelPivotTableField
 {
+	private ExcelPivotTableFieldGroup _grouping;
 	#region Grouping
 	internal ExcelPivotTableFieldDateGroup SetDateGroup(eDateGroupBy GroupBy, DateTime StartDate, DateTime EndDate, int interval)
 	{

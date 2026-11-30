@@ -2,9 +2,9 @@
 
 namespace OfficeOpenXml;
 
-public partial class ExcelAddressBase
+internal static class ExcelAddressR1C1
 {
-	private static bool IsR1C1(string address)
+	internal static bool IsR1C1(string address)
 	{
 		if (address.StartsWith('!'))
 		{

@@ -277,6 +277,8 @@ public abstract partial class XmlHelper
 			case eNodeInsertOrder.Last:
 				node.AppendChild(subNode);
 				break;
+			default:
+				throw new ArgumentOutOfRangeException(nameof(nodeInsertOrder), nodeInsertOrder, "The insert order must be resolved before the node is inserted.");
 		}
 	}
 }

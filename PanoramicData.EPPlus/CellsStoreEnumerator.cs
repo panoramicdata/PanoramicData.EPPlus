@@ -103,6 +103,7 @@ internal class CellsStoreEnumerator<T> : IEnumerable<T>, IEnumerator<T>
 
 	public void Dispose()
 	{
+		// Nothing to release: the enumerator only holds a reference to the store, which the caller owns.
 	}
 
 	object IEnumerator.Current

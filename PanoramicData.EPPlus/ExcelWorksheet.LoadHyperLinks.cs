@@ -10,7 +10,7 @@ public partial class ExcelWorksheet
 	/// <param name="xr">The reader</param>
 	private void LoadHyperLinks(XmlReader xr)
 	{
-		if (!ReadUntil(xr, "hyperlinks", "rowBreaks", "colBreaks"))
+		if (!WorksheetXmlBlocks.ReadUntil(xr, "hyperlinks", "rowBreaks", "colBreaks"))
 		{
 			return;
 		}

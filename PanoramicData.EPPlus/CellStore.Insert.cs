@@ -1,4 +1,4 @@
-﻿internal partial class CellStore<T>
+﻿internal partial class CellStoreColumns
 {
 	internal void Insert(int fromRow, int fromCol, int rows, int columns)
 	{
@@ -100,7 +100,7 @@
 		if (rc > 0)
 		{
 			//Copy to a new page
-			var newPage = CellStore<T>.CopyNew(page, rStart, rc);
+			var newPage = CellStoreColumns.CopyNew(page, rStart, rc);
 			var ix = (short)(page.Index + addPages);
 			var offset = page.IndexOffset + rows - (ix * PageSize);
 			if (offset > PageSize)
@@ -111,7 +111,7 @@
 
 			newPage.Index = ix;
 			newPage.Offset = offset;
-			CellStore<T>.AddPage(column, pagePos + 1, newPage);
+			CellStoreColumns.AddPage(column, pagePos + 1, newPage);
 		}
 
 		//Copy from next Row

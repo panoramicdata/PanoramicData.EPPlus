@@ -23,7 +23,7 @@ public partial class ExcelWorksheet
 			throw new ArgumentException("Row out of range. Spans from 1 to " + ExcelPackage.MaxRows.ToString(CultureInfo.InvariantCulture));
 		}
 
-		lock (this)
+		lock (_structureLock)
 		{
 			_values.Delete(rowFrom, 0, rows, ExcelPackage.MaxColumns);
 			_formulas.Delete(rowFrom, 0, rows, ExcelPackage.MaxColumns);

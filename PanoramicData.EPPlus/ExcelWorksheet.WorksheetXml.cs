@@ -6,6 +6,7 @@ namespace OfficeOpenXml;
 
 public partial class ExcelWorksheet
 {
+	private XmlDocument _worksheetXml;
 	/// <summary>
 	/// The XML document holding the worksheet data.
 	/// All column, row, cell, pagebreak, merged cell and hyperlink-data are loaded into memory and removed from the document when loading the document.        
@@ -96,7 +97,7 @@ public partial class ExcelWorksheet
 		LoadColPageBreakes(xr);
 		//...then the rest of the Xml is extracted and loaded into the WorksheetXml document.
 		stream.Seek(0, SeekOrigin.Begin);
-		xml = GetWorkSheetXml(stream, start, end, out var encoding);
+		xml = WorksheetXmlBlocks.GetWorkSheetXml(stream, start, end, out var encoding);
 
 		// now release stream buffer (already converted whole Xml into XmlDocument Object and String)
 		stream.Dispose();

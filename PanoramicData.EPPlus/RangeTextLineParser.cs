@@ -3,10 +3,10 @@ using System.Text;
 
 namespace OfficeOpenXml;
 
-public partial class ExcelRangeBase
+internal static class RangeTextLineParser
 {
 	[SuppressMessage("Major Code Smell", "S112:General or reserved exceptions should never be thrown", Justification = "Published behaviour of LoadFromText: callers may catch this exact exception type, so it is kept.")]
-	private static int ParseTextLine(string line, ExcelTextFormat Format, List<object> items)
+	internal static int ParseTextLine(string line, ExcelTextFormat Format, List<object> items)
 	{
 		var col = 0;
 		var v = new StringBuilder();
@@ -53,7 +53,7 @@ public partial class ExcelRangeBase
 	{
 		if (c == Format.Delimiter)
 		{
-			items.Add(ConvertData(Format, v.ToString(), col, isText));
+			items.Add(RangeTextConverter.ConvertData(Format, v.ToString(), col, isText));
 			v.Clear();
 			isText = false;
 			col++;
@@ -94,6 +94,6 @@ public partial class ExcelRangeBase
 			throw new Exception(string.Format("Text delimiter is not closed in line : {0}", line));
 		}
 
-		items.Add(ConvertData(Format, v.ToString(), col, isText));
+		items.Add(RangeTextConverter.ConvertData(Format, v.ToString(), col, isText));
 	}
 }

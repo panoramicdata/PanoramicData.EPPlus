@@ -15,9 +15,9 @@ public partial class ExcelWorksheet
 		{
 			v = GetFirstItemIfEnumerable(v);
 
-			if (IsNumericOrDateValue(v))
+			if (WorksheetCellTypes.IsNumericOrDateValue(v))
 			{
-				cache.AppendFormat("<c r=\"{0}\" s=\"{1}\"{2}>", cse.CellAddress, s, GetCellType(v));
+				cache.AppendFormat("<c r=\"{0}\" s=\"{1}\"{2}>", cse.CellAddress, s, WorksheetCellTypes.GetCellType(v));
 				cache.AppendFormat("{0}</c>", GetFormulaValue(v));
 			}
 			else

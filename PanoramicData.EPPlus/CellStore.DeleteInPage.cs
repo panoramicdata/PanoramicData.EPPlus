@@ -1,9 +1,9 @@
-internal partial class CellStore<T>
+internal partial class CellStoreColumns
 {
 	private void DeleteRowsInPage(ColumnIndex column, int pagePos, int fromRow, int rows, bool shift)
 	{
 		var endRow = fromRow + rows;
-		var delEndRow = CellStore<T>.DeleteCells(column._pages[pagePos], fromRow, endRow, shift);
+		var delEndRow = CellStoreColumns.DeleteCells(column._pages[pagePos], fromRow, endRow, shift);
 		if (shift && delEndRow != fromRow)
 		{
 			UpdatePageOffset(column, pagePos, delEndRow - fromRow);
@@ -12,12 +12,12 @@ internal partial class CellStore<T>
 		if (endRow > delEndRow && pagePos < column.PageCount && column._pages[pagePos].MinIndex < endRow)
 		{
 			pagePos = delEndRow == fromRow ? pagePos : pagePos + 1;
-			var rowsLeft = CellStore<T>.DeletePage(shift ? fromRow : delEndRow, endRow - delEndRow, column, pagePos, shift);
+			var rowsLeft = CellStoreColumns.DeletePage(shift ? fromRow : delEndRow, endRow - delEndRow, column, pagePos, shift);
 			if (rowsLeft > 0)
 			{
 				var fr = shift ? fromRow : endRow - rowsLeft;
 				pagePos = column.GetPosition(fr);
-				CellStore<T>.DeleteCells(column._pages[pagePos], fr, shift ? fr + rowsLeft : endRow, shift);
+				CellStoreColumns.DeleteCells(column._pages[pagePos], fr, shift ? fr + rowsLeft : endRow, shift);
 				if (shift)
 				{
 					UpdatePageOffset(column, pagePos, rowsLeft);

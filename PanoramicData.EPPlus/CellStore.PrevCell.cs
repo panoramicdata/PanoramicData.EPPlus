@@ -1,7 +1,7 @@
 using OfficeOpenXml;
 using System.Diagnostics.CodeAnalysis;
 
-internal partial class CellStore<T>
+internal partial class CellStoreColumns
 {
 	private bool GetPrevCellInColumn(ref int row, ref int col, int c, int minRow, int minColPos, int maxColPos)
 	{

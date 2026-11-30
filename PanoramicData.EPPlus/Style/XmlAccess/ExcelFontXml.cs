@@ -348,7 +348,7 @@ public sealed class ExcelFontXml : StyleXmlHelper
 
 		if (_verticalAlign != "")
 		{
-			SetXmlNodeString(verticalAlignPath, _verticalAlign.ToString());
+			SetXmlNodeString(verticalAlignPath, _verticalAlign);
 		}
 
 		if (_size > 0)

@@ -408,7 +408,6 @@ public class ExcelDrawing : XmlHelper, IDisposable
 	}
 	internal int GetPixelTop()
 	{
-		var ws = _drawings.Worksheet;
 		var pix = 0;
 		for (var row = 0; row < From.Row; row++)
 		{

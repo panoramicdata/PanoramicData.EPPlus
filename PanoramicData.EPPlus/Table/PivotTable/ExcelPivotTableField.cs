@@ -412,7 +412,6 @@ public partial class ExcelPivotTableField : XmlHelper
 		get;
 		set;
 	}
-	ExcelPivotTableFieldGroup _grouping;
 	/// <summary>
 	/// Grouping settings. 
 	/// Null if the field has no grouping otherwise ExcelPivotTableFieldNumericGroup or ExcelPivotTableFieldNumericGroup.

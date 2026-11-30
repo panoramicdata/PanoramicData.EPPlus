@@ -1,4 +1,4 @@
-internal partial class CellStore<T>
+internal partial class CellStoreColumns
 {
 	internal bool GetDimension(out int fromRow, out int fromCol, out int toRow, out int toCol)
 	{

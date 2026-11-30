@@ -1,8 +1,8 @@
 ﻿namespace OfficeOpenXml;
 
-public partial class ExcelRangeBase
+internal static class RangeTextLineSplitter
 {
-	private static string[] GetLines(string text, ExcelTextFormat Format)
+	internal static string[] GetLines(string text, ExcelTextFormat Format)
 	{
 		if (Format.EOL == null || Format.EOL.Length == 0)
 		{

@@ -5,6 +5,7 @@ namespace OfficeOpenXml;
 
 public sealed partial class OfficeProperties
 {
+	private XmlDocument _xmlPropertiesExtended;
 	/// <summary>
 	/// Provides access to the XML document that holds the extended properties of the document (app.xml)
 	/// </summary>

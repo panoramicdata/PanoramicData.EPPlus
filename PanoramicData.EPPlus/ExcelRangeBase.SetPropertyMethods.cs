@@ -8,8 +8,18 @@ public partial class ExcelRangeBase
 	private static readonly _setValue _setValueDelegate = Set_Value;
 	private static readonly _setValue _setHyperLinkDelegate = Set_HyperLink;
 	private static readonly _setValue _setIsRichTextDelegate = Set_IsRichText;
-	private static readonly _setValue _setExistsCommentDelegate = Exists_Comment;
-	private static readonly _setValue _setCommentDelegate = Set_Comment;
+	private static readonly _setValue _setExistsCommentDelegate = (range, _, row, col) =>
+	{
+		if (range._worksheet._commentsStore.Exists(row, col))
+		{
+			throw new InvalidOperationException(string.Format("Cell {0} already contain a comment.", new ExcelCellAddress(row, col).Address));
+		}
+	};
+	private static readonly _setValue _setCommentDelegate = (range, value, _, _) =>
+	{
+		var v = (string[])value;
+		range._worksheet.Comments.Add(new ExcelRangeBase(range._worksheet, GetAddress(range._fromRow, range._fromCol)), v[0], v[1]);
+	};
 
 	private static void Set_StyleID(ExcelRangeBase range, object value, int row, int col) => range._worksheet.SetStyleInner(row, col, (int)value);
 	private static void Set_Value(ExcelRangeBase range, object value, int row, int col)
@@ -118,17 +128,4 @@ public partial class ExcelRangeBase
 		}
 	}
 	private static void Set_IsRichText(ExcelRangeBase range, object value, int row, int col) => range._worksheet._flags.SetFlagValue(row, col, (bool)value, CellFlags.RichText);
-	private static void Exists_Comment(ExcelRangeBase range, object value, int row, int col)
-	{
-		if (range._worksheet._commentsStore.Exists(row, col))
-		{
-			throw new InvalidOperationException(string.Format("Cell {0} already contain a comment.", new ExcelCellAddress(row, col).Address));
-		}
-
-	}
-	private static void Set_Comment(ExcelRangeBase range, object value, int row, int col)
-	{
-		var v = (string[])value;
-		range._worksheet.Comments.Add(new ExcelRangeBase(range._worksheet, GetAddress(range._fromRow, range._fromCol)), v[0], v[1]);
-	}
 }

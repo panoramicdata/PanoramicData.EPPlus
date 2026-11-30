@@ -11,7 +11,7 @@ public partial class ExcelWorksheet
 	/// <param name="xr">The reader</param>
 	private void LoadCells(XmlReader xr)
 	{
-		ReadUntil(xr, "sheetData", "mergeCells", "hyperlinks", "rowBreaks", "colBreaks");
+		WorksheetXmlBlocks.ReadUntil(xr, "sheetData", "mergeCells", "hyperlinks", "rowBreaks", "colBreaks");
 		ExcelAddressBase address = null;
 		var type = "";
 		var style = 0;

@@ -23,20 +23,20 @@ public partial class ExcelWorksheet
 
 			var xml = _worksheetXml.OuterXml;
 			int colStart = 0, colEnd = 0;
-			GetBlockPos(xml, "cols", ref colStart, ref colEnd);
+			WorksheetXmlBlocks.GetBlockPos(xml, "cols", ref colStart, ref colEnd);
 
 			sw.Write(xml[..colStart]);
 			UpdateColumnData(sw);
 
 			int cellStart = colEnd, cellEnd = colEnd;
-			GetBlockPos(xml, "sheetData", ref cellStart, ref cellEnd);
+			WorksheetXmlBlocks.GetBlockPos(xml, "sheetData", ref cellStart, ref cellEnd);
 
 			sw.Write(xml[colEnd..cellStart]);
 			UpdateRowCellData(sw);
 
 			int mergeStart = cellEnd, mergeEnd = cellEnd;
 
-			GetBlockPos(xml, "mergeCells", ref mergeStart, ref mergeEnd);
+			WorksheetXmlBlocks.GetBlockPos(xml, "mergeCells", ref mergeStart, ref mergeEnd);
 			sw.Write(xml[cellEnd..mergeStart]);
 
 			CleanupMergedCells(_mergedCells);
@@ -46,17 +46,17 @@ public partial class ExcelWorksheet
 			}
 
 			int hyperStart = mergeEnd, hyperEnd = mergeEnd;
-			GetBlockPos(xml, "hyperlinks", ref hyperStart, ref hyperEnd);
+			WorksheetXmlBlocks.GetBlockPos(xml, "hyperlinks", ref hyperStart, ref hyperEnd);
 			sw.Write(xml[mergeEnd..hyperStart]);
 			UpdateHyperLinks(sw);
 
 			int rowBreakStart = hyperEnd, rowBreakEnd = hyperEnd;
-			GetBlockPos(xml, "rowBreaks", ref rowBreakStart, ref rowBreakEnd);
+			WorksheetXmlBlocks.GetBlockPos(xml, "rowBreaks", ref rowBreakStart, ref rowBreakEnd);
 			sw.Write(xml[hyperEnd..rowBreakStart]);
 			UpdateRowBreaks(sw);
 
 			int colBreakStart = rowBreakEnd, colBreakEnd = rowBreakEnd;
-			GetBlockPos(xml, "colBreaks", ref colBreakStart, ref colBreakEnd);
+			WorksheetXmlBlocks.GetBlockPos(xml, "colBreaks", ref colBreakStart, ref colBreakEnd);
 			sw.Write(xml[rowBreakEnd..colBreakStart]);
 			UpdateColBreaks(sw);
 			sw.Write(xml[colBreakEnd..]);

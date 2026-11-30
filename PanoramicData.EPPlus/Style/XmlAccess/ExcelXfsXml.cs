@@ -496,6 +496,8 @@ public sealed class ExcelXfs : StyleXmlHelper
 				}
 
 				break;
+			default:
+				throw new ArgumentOutOfRangeException(nameof(styleClass), styleClass, "The style class cannot be applied to a cell format.");
 		}
 
 		var id = xfsCol.FindIndexByID(newXfs.Id);
