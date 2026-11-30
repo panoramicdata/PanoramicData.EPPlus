@@ -5,7 +5,7 @@ using OfficeOpenXml.FormulaParsing;
 
 namespace SampleApp;
 
-class Sample_FormulaCalc
+static class Sample_FormulaCalc
 {
 	public static void RunSampleFormulaCalc()
 	{
@@ -53,5 +53,8 @@ class Sample_FormulaCalc
 		// Evaluate a formula string (Calculate depending cells)
 		// A1 will be recalculated.
 		var result2 = ws1.Calculate("(2+4)*A1");
+
+		// Print the calculated value
+		Console.WriteLine("(2+4)*A1 evaluated to {0}", result2);
 	}
 }

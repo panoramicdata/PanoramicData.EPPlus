@@ -38,7 +38,7 @@ using System.Drawing;
 
 namespace SampleApp;
 
-class Sample4
+static class Sample4
 {
 	/// <summary>
 	/// This sample creates a new workbook from a template file containing a chart and populates it with Exchangrates from 
@@ -53,33 +53,7 @@ class Sample4
 		using ExcelPackage p = new(template, true);
 		//Set up the headers
 		var ws = p.Workbook.Worksheets[0];
-		ws.Cells["A20"].Value = "Date";
-		ws.Cells["B20"].Value = "EOD Rate";
-		ws.Cells["B20:D20"].Merge = true;
-		ws.Cells["E20"].Value = "Change";
-		ws.Cells["E20:G20"].Merge = true;
-		ws.Cells["B20:E20"].Style.HorizontalAlignment = ExcelHorizontalAlignment.CenterContinuous;
-		using (var row = ws.Cells["A20:G20"])
-		{
-			row.Style.Fill.PatternType = ExcelFillStyle.Solid;
-			row.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(23, 55, 93));
-			row.Style.Font.Color.SetColor(Color.White);
-			row.Style.Font.Bold = true;
-		}
-
-		ws.Cells["B21"].Value = "USD/JPY";
-		ws.Cells["C21"].Value = "USD/EUR";
-		ws.Cells["D21"].Value = "USD/GBP";
-		ws.Cells["E21"].Value = "USD/JPY";
-		ws.Cells["F21"].Value = "USD/EUR";
-		ws.Cells["G21"].Value = "USD/GBP";
-		using (var row = ws.Cells["A21:G21"])
-		{
-			row.Style.Fill.PatternType = ExcelFillStyle.Solid;
-			row.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(184, 204, 228));
-			row.Style.Font.Color.SetColor(Color.Black);
-			row.Style.Font.Bold = true;
-		}
+		AddHeaders(ws);
 
 		var startRow = 22;
 		//Connect to the database and fill the data
@@ -131,5 +105,36 @@ class Sample4
 		var file = Utils.GetFileInfo("sample4.xlsx");
 		File.WriteAllBytes(file.FullName, bin);
 		return file.FullName;
+	}
+
+	private static void AddHeaders(ExcelWorksheet ws)
+	{
+		ws.Cells["A20"].Value = "Date";
+		ws.Cells["B20"].Value = "EOD Rate";
+		ws.Cells["B20:D20"].Merge = true;
+		ws.Cells["E20"].Value = "Change";
+		ws.Cells["E20:G20"].Merge = true;
+		ws.Cells["B20:E20"].Style.HorizontalAlignment = ExcelHorizontalAlignment.CenterContinuous;
+		using (var row = ws.Cells["A20:G20"])
+		{
+			row.Style.Fill.PatternType = ExcelFillStyle.Solid;
+			row.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(23, 55, 93));
+			row.Style.Font.Color.SetColor(Color.White);
+			row.Style.Font.Bold = true;
+		}
+
+		ws.Cells["B21"].Value = "USD/JPY";
+		ws.Cells["C21"].Value = "USD/EUR";
+		ws.Cells["D21"].Value = "USD/GBP";
+		ws.Cells["E21"].Value = "USD/JPY";
+		ws.Cells["F21"].Value = "USD/EUR";
+		ws.Cells["G21"].Value = "USD/GBP";
+		using (var row = ws.Cells["A21:G21"])
+		{
+			row.Style.Fill.PatternType = ExcelFillStyle.Solid;
+			row.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(184, 204, 228));
+			row.Style.Font.Color.SetColor(Color.Black);
+			row.Style.Font.Bold = true;
+		}
 	}
 }

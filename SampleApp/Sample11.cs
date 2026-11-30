@@ -37,7 +37,7 @@ namespace SampleApp;
 /// <summary>
 /// This sample shows how to use data validation
 /// </summary>
-class Sample11
+static class Sample11
 {
 	public static string RunSample11()
 	{
@@ -65,8 +65,7 @@ class Sample11
 		var sheet = package.Workbook.Worksheets.Add("integer");
 		// add a validation and set values
 		var validation = sheet.DataValidations.AddIntegerValidation("A1:A2");
-		// Alternatively:
-		//var validation = sheet.Cells["A1:A2"].DataValidation.AddIntegerDataValidation();
+		// Alternatively, use the DataValidation property of a cell range and call AddIntegerDataValidation.
 		validation.ErrorStyle = ExcelDataValidationWarningStyle.stop;
 		validation.PromptTitle = "Enter a integer value here";
 		validation.Prompt = "Value should be between 1 and 5";
@@ -96,8 +95,7 @@ class Sample11
 
 		// add a validation and set values
 		var validation = sheet.DataValidations.AddListValidation("A1");
-		// Alternatively:
-		// var validation = sheet.Cells["A1"].DataValidation.AddListDataValidation();
+		// Alternatively, use the DataValidation property of a cell range and call AddListDataValidation.
 		validation.ShowErrorMessage = true;
 		validation.ErrorStyle = ExcelDataValidationWarningStyle.warning;
 		validation.ErrorTitle = "An invalid value was entered";
@@ -140,8 +138,7 @@ class Sample11
 		var sheet = package.Workbook.Worksheets.Add("time");
 		// add a validation and set values
 		var validation = sheet.DataValidations.AddTimeValidation("A1");
-		// Alternatively:
-		// var validation = sheet.Cells["A1"].DataValidation.AddTimeDataValidation();
+		// Alternatively, use the DataValidation property of a cell range and call AddTimeDataValidation.
 		validation.ShowErrorMessage = true;
 		validation.ErrorStyle = ExcelDataValidationWarningStyle.stop;
 		validation.ShowInputMessage = true;
@@ -160,8 +157,7 @@ class Sample11
 		var sheet = package.Workbook.Worksheets.Add("datetime");
 		// add a validation and set values
 		var validation = sheet.DataValidations.AddDateTimeValidation("A1");
-		// Alternatively:
-		// var validation = sheet.Cells["A1"].DataValidation.AddDateTimeDataValidation();
+		// Alternatively, use the DataValidation property of a cell range and call AddDateTimeDataValidation.
 		validation.ShowErrorMessage = true;
 		validation.ErrorStyle = ExcelDataValidationWarningStyle.stop;
 		validation.Error = "Invalid date!";

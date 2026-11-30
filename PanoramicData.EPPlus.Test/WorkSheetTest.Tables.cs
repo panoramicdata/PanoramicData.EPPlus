@@ -118,21 +118,7 @@ public partial class WorkSheetTest
 				wb.Worksheets.Add("WorkSheet A"),
 				wb.Worksheets.Add("WorkSheet B")
 			};
-		for (var i = 1; i <= 4; i++)
-		{
-			var cell = sheets[0].Cells[1, i];
-			cell.Value = cell.Address + "_";
-			cell = sheets[1].Cells[1, i];
-			cell.Value = cell.Address + "_";
-		}
-
-		for (var i = 6; i <= 11; i++)
-		{
-			var cell = sheets[0].Cells[3, i];
-			cell.Value = cell.Address + "_";
-			cell = sheets[1].Cells[3, i];
-			cell.Value = cell.Address + "_";
-		}
+		FillTableCells(sheets);
 
 		var tables = new[]
 		{
@@ -170,6 +156,25 @@ public partial class WorkSheetTest
 		foreach (var cell in range)
 		{
 			Assert.IsNull(cell.Value);
+		}
+	}
+
+	private static void FillTableCells(ExcelWorksheet[] sheets)
+	{
+		for (var i = 1; i <= 4; i++)
+		{
+			var cell = sheets[0].Cells[1, i];
+			cell.Value = cell.Address + "_";
+			cell = sheets[1].Cells[1, i];
+			cell.Value = cell.Address + "_";
+		}
+
+		for (var i = 6; i <= 11; i++)
+		{
+			var cell = sheets[0].Cells[3, i];
+			cell.Value = cell.Address + "_";
+			cell = sheets[1].Cells[3, i];
+			cell.Value = cell.Address + "_";
 		}
 	}
 

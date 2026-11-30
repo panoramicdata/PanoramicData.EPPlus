@@ -51,72 +51,7 @@ public partial class WorkSheetTest
 		var wsPivot10 = _pck.Workbook.Worksheets.Add("Pivot-Many RowFields");
 
 		var ws = _pck.Workbook.Worksheets.Add("Data");
-		ws.Cells["K1"].Value = "Item";
-		ws.Cells["L1"].Value = "Category";
-		ws.Cells["M1"].Value = "Stock";
-		ws.Cells["N1"].Value = "Price";
-		ws.Cells["O1"].Value = "Date for grouping";
-
-		ws.Cells["K2"].Value = "Crowbar";
-		ws.Cells["L2"].Value = "Hardware";
-		ws.Cells["M2"].Value = 12;
-		ws.Cells["N2"].Value = 85.2;
-		ws.Cells["O2"].Value = new DateTime(2010, 1, 31);
-
-		ws.Cells["K3"].Value = "Crowbar";
-		ws.Cells["L3"].Value = "Hardware";
-		ws.Cells["M3"].Value = 15;
-		ws.Cells["N3"].Value = 12.2;
-		ws.Cells["O3"].Value = new DateTime(2010, 2, 28);
-
-		ws.Cells["K4"].Value = "Hammer";
-		ws.Cells["L4"].Value = "Hardware";
-		ws.Cells["M4"].Value = 550;
-		ws.Cells["N4"].Value = 72.7;
-		ws.Cells["O4"].Value = new DateTime(2010, 3, 31);
-
-		ws.Cells["K5"].Value = "Hammer";
-		ws.Cells["L5"].Value = "Hardware";
-		ws.Cells["M5"].Value = 120;
-		ws.Cells["N5"].Value = 11.3;
-		ws.Cells["O5"].Value = new DateTime(2010, 4, 30);
-
-		ws.Cells["K6"].Value = "Crowbar";
-		ws.Cells["L6"].Value = "Hardware";
-		ws.Cells["M6"].Value = 120;
-		ws.Cells["N6"].Value = 173.2;
-		ws.Cells["O6"].Value = new DateTime(2010, 5, 31);
-
-		ws.Cells["K7"].Value = "Hammer";
-		ws.Cells["L7"].Value = "Hardware";
-		ws.Cells["M7"].Value = 1;
-		ws.Cells["N7"].Value = 4.2;
-		ws.Cells["O7"].Value = new DateTime(2010, 6, 30);
-
-		ws.Cells["K8"].Value = "Saw";
-		ws.Cells["L8"].Value = "Hardware";
-		ws.Cells["M8"].Value = 4;
-		ws.Cells["N8"].Value = 33.12;
-		ws.Cells["O8"].Value = new DateTime(2010, 6, 28);
-
-		ws.Cells["K9"].Value = "Screwdriver";
-		ws.Cells["L9"].Value = "Hardware";
-		ws.Cells["M9"].Value = 1200;
-		ws.Cells["N9"].Value = 45.2;
-		ws.Cells["O9"].Value = new DateTime(2010, 8, 31);
-
-		ws.Cells["K10"].Value = "Apple";
-		ws.Cells["L10"].Value = "Groceries";
-		ws.Cells["M10"].Value = 807;
-		ws.Cells["N10"].Value = 1.2;
-		ws.Cells["O10"].Value = new DateTime(2010, 9, 30);
-
-		ws.Cells["K11"].Value = "Butter";
-		ws.Cells["L11"].Value = "Groceries";
-		ws.Cells["M11"].Value = 52;
-		ws.Cells["N11"].Value = 7.2;
-		ws.Cells["O11"].Value = new DateTime(2010, 10, 31);
-		ws.Cells["O2:O11"].Style.Numberformat.Format = "yyyy-MM-dd";
+		FillPivotSourceData(ws);
 
 		var pt = wsPivot1.PivotTables.Add(wsPivot1.Cells["A1"], ws.Cells["K1:N11"], "Pivottable1");
 		pt.GrandTotalCaption = "Total amount";
@@ -135,16 +70,58 @@ public partial class WorkSheetTest
 		pt.DataFields[0].Function = DataFieldFunctions.Average;
 		pt.DataOnRows = true;
 
-		pt = AddKToNPivot(wsPivot3, ws, "Pivottable3", true, false);
+		AddKToNPivot(wsPivot3, ws, "Pivottable3", true, false);
 
-		pt = AddKToNPivot(wsPivot4, ws, "Pivottable4", true, true);
+		AddKToNPivot(wsPivot4, ws, "Pivottable4", true, true);
 
-		pt = AddKToNPivot(wsPivot5, ws, "Pivottable5", false, false);
+		AddKToNPivot(wsPivot5, ws, "Pivottable5", false, false);
 
 		pt = AddKToNPivot(wsPivot6, ws, "Pivottable6", false, true);
 		wsPivot6.Drawings.AddChart("Pivotchart6", eChartType.BarStacked3D, pt);
 
-		pt = wsPivot7.PivotTables.Add(wsPivot7.Cells["A3"], ws.Cells["K1:N11"], "Pivottable7");
+		AddPagePivot(ws, wsPivot7);
+
+		AddGroupingPivots(ws, wsPivot8, wsPivot9, wsPivot10);
+	}
+
+	private static void FillPivotSourceData(ExcelWorksheet ws)
+	{
+		ws.Cells["K1"].Value = "Item";
+		ws.Cells["L1"].Value = "Category";
+		ws.Cells["M1"].Value = "Stock";
+		ws.Cells["N1"].Value = "Price";
+		ws.Cells["O1"].Value = "Date for grouping";
+
+		(string Item, string Category, int Stock, double Price, DateTime Date)[] rows =
+		[
+			("Crowbar", "Hardware", 12, 85.2, new DateTime(2010, 1, 31)),
+			("Crowbar", "Hardware", 15, 12.2, new DateTime(2010, 2, 28)),
+			("Hammer", "Hardware", 550, 72.7, new DateTime(2010, 3, 31)),
+			("Hammer", "Hardware", 120, 11.3, new DateTime(2010, 4, 30)),
+			("Crowbar", "Hardware", 120, 173.2, new DateTime(2010, 5, 31)),
+			("Hammer", "Hardware", 1, 4.2, new DateTime(2010, 6, 30)),
+			("Saw", "Hardware", 4, 33.12, new DateTime(2010, 6, 28)),
+			("Screwdriver", "Hardware", 1200, 45.2, new DateTime(2010, 8, 31)),
+			("Apple", "Groceries", 807, 1.2, new DateTime(2010, 9, 30)),
+			("Butter", "Groceries", 52, 7.2, new DateTime(2010, 10, 31))
+		];
+
+		for (var i = 0; i < rows.Length; i++)
+		{
+			var row = i + 2;
+			ws.Cells[row, 11].Value = rows[i].Item;
+			ws.Cells[row, 12].Value = rows[i].Category;
+			ws.Cells[row, 13].Value = rows[i].Stock;
+			ws.Cells[row, 14].Value = rows[i].Price;
+			ws.Cells[row, 15].Value = rows[i].Date;
+		}
+
+		ws.Cells["O2:O11"].Style.Numberformat.Format = "yyyy-MM-dd";
+	}
+
+	private static void AddPagePivot(ExcelWorksheet ws, ExcelWorksheet wsPivot7)
+	{
+		var pt = wsPivot7.PivotTables.Add(wsPivot7.Cells["A3"], ws.Cells["K1:N11"], "Pivottable7");
 		pt.PageFields.Add(pt.Fields[1]);
 		pt.RowFields.Add(pt.Fields[0]);
 		pt.DataFields.Add(pt.Fields[3]);
@@ -165,8 +142,11 @@ public partial class WorkSheetTest
 
 		pt.Fields[0].Sort = eSortType.Descending;
 		pt.TableStyle = TableStyles.Medium14;
+	}
 
-		pt = wsPivot8.PivotTables.Add(wsPivot8.Cells["A3"], ws.Cells["K1:O11"], "Pivottable8");
+	private static void AddGroupingPivots(ExcelWorksheet ws, ExcelWorksheet wsPivot8, ExcelWorksheet wsPivot9, ExcelWorksheet wsPivot10)
+	{
+		var pt = wsPivot8.PivotTables.Add(wsPivot8.Cells["A3"], ws.Cells["K1:O11"], "Pivottable8");
 		pt.RowFields.Add(pt.Fields[1]);
 		pt.RowFields.Add(pt.Fields[4]);
 		pt.Fields[4].AddDateGrouping(eDateGroupBy.Years | eDateGroupBy.Months | eDateGroupBy.Days | eDateGroupBy.Quarters, new DateTime(2010, 01, 31), new DateTime(2010, 11, 30));

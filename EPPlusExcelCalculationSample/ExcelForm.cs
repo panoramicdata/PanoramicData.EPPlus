@@ -26,7 +26,7 @@ namespace EPPlusExcelFormDemo
             InitializeComponent();
             InitializePackage();
             InitPackageToUI();
-            this.Closing += (sender, args) => _package.Dispose();
+            this.Closing += (_, _) => _package.Dispose();
             dataGridView_Ws1.RowHeadersWidth = 50;
             dataGridView_Ws1.Select();
         }
@@ -127,7 +127,6 @@ namespace EPPlusExcelFormDemo
         {
             var dataGrid1 = GetGrid();
             var gridViewCell = dataGrid1.Rows[e.RowIndex].Cells[e.ColumnIndex];
-            var excelCell = _package.Workbook.Worksheets.First().Cells[e.RowIndex + 1, e.ColumnIndex + 1];
             gridViewCell.Style.ForeColor = Color.Black;
             gridViewCell.Style.BackColor = Color.White;
             gridViewCell.Style.Font = _inactiveCellFont;

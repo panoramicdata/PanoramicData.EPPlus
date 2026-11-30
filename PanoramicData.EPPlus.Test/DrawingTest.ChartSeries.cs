@@ -124,19 +124,7 @@ public partial class DrawingTest
 		AddTestSerie(worksheet, chart);
 		chart.Series[0].Header = "Serie5";
 		chart.Style = eChartStyle.Style27;
-		worksheet.Cells["W19"].Value = 120;
-		worksheet.Cells["W20"].Value = 122;
-		worksheet.Cells["W21"].Value = 121;
-		worksheet.Cells["W22"].Value = 123;
-		worksheet.Cells["W23"].Value = 125;
-		worksheet.Cells["W24"].Value = 124;
-
-		worksheet.Cells["X19"].Value = 90;
-		worksheet.Cells["X20"].Value = 52;
-		worksheet.Cells["X21"].Value = 88;
-		worksheet.Cells["X22"].Value = 75;
-		worksheet.Cells["X23"].Value = 77;
-		worksheet.Cells["X24"].Value = 99;
+		FillMultiChartData(worksheet);
 
 		var cs2 = chart.PlotArea.ChartTypes.Add(eChartType.ColumnClustered);
 		var s = cs2.Series.Add(worksheet.Cells["W19:W24"], worksheet.Cells["U19:U24"]);
@@ -183,6 +171,23 @@ public partial class DrawingTest
 		ns.AddNamespace("c", "http://schemas.openxmlformats.org/drawingml/2006/chart");
 		var element = chart.ChartXml.SelectSingleNode("//c:plotVisOnly", ns);
 		element?.ParentNode.RemoveChild(element);
+	}
+
+	private static void FillMultiChartData(ExcelWorksheet worksheet)
+	{
+		worksheet.Cells["W19"].Value = 120;
+		worksheet.Cells["W20"].Value = 122;
+		worksheet.Cells["W21"].Value = 121;
+		worksheet.Cells["W22"].Value = 123;
+		worksheet.Cells["W23"].Value = 125;
+		worksheet.Cells["W24"].Value = 124;
+
+		worksheet.Cells["X19"].Value = 90;
+		worksheet.Cells["X20"].Value = 52;
+		worksheet.Cells["X21"].Value = 88;
+		worksheet.Cells["X22"].Value = 75;
+		worksheet.Cells["X23"].Value = 77;
+		worksheet.Cells["X24"].Value = 99;
 	}
 	[TestMethod]
 	[Ignore]

@@ -156,47 +156,26 @@ public partial class Issues
 		wsData.Cells[1, 6].Value = "COUNT";
 
 		//Add some items...
-		wsData.Cells["A2"].Value = Convert.ToDateTime("04/2/2012");
-		wsData.Cells["B2"].Value = 33.63;
-		wsData.Cells["C2"].Value = -.87;
-		wsData.Cells["D2"].Value = "Unfavorable Price Variance";
-		wsData.Cells["E2"].Value = "Pending";
-		wsData.Cells["F2"].Value = 1;
+		(string InvoiceDate, double TotalInvoicePrice, double PriceVariance)[] items =
+		[
+			("04/2/2012", 33.63, -.87),
+			("04/2/2012", 43.14, -1.29),
+			("11/8/2011", 55, -2.87),
+			("11/8/2011", 38.72, -5.00),
+			("3/4/2011", 77.44, -1.55),
+			("3/4/2011", 127.55, -10.50)
+		];
 
-		wsData.Cells["A3"].Value = Convert.ToDateTime("04/2/2012");
-		wsData.Cells["B3"].Value = 43.14;
-		wsData.Cells["C3"].Value = -1.29;
-		wsData.Cells["D3"].Value = "Unfavorable Price Variance";
-		wsData.Cells["E3"].Value = "Pending";
-		wsData.Cells["F3"].Value = 1;
-
-		wsData.Cells["A4"].Value = Convert.ToDateTime("11/8/2011");
-		wsData.Cells["B4"].Value = 55;
-		wsData.Cells["C4"].Value = -2.87;
-		wsData.Cells["D4"].Value = "Unfavorable Price Variance";
-		wsData.Cells["E4"].Value = "Pending";
-		wsData.Cells["F4"].Value = 1;
-
-		wsData.Cells["A5"].Value = Convert.ToDateTime("11/8/2011");
-		wsData.Cells["B5"].Value = 38.72;
-		wsData.Cells["C5"].Value = -5.00;
-		wsData.Cells["D5"].Value = "Unfavorable Price Variance";
-		wsData.Cells["E5"].Value = "Pending";
-		wsData.Cells["F5"].Value = 1;
-
-		wsData.Cells["A6"].Value = Convert.ToDateTime("3/4/2011");
-		wsData.Cells["B6"].Value = 77.44;
-		wsData.Cells["C6"].Value = -1.55;
-		wsData.Cells["D6"].Value = "Unfavorable Price Variance";
-		wsData.Cells["E6"].Value = "Pending";
-		wsData.Cells["F6"].Value = 1;
-
-		wsData.Cells["A7"].Value = Convert.ToDateTime("3/4/2011");
-		wsData.Cells["B7"].Value = 127.55;
-		wsData.Cells["C7"].Value = -10.50;
-		wsData.Cells["D7"].Value = "Unfavorable Price Variance";
-		wsData.Cells["E7"].Value = "Pending";
-		wsData.Cells["F7"].Value = 1;
+		for (var i = 0; i < items.Length; i++)
+		{
+			var row = i + 2;
+			wsData.Cells[row, 1].Value = Convert.ToDateTime(items[i].InvoiceDate);
+			wsData.Cells[row, 2].Value = items[i].TotalInvoicePrice;
+			wsData.Cells[row, 3].Value = items[i].PriceVariance;
+			wsData.Cells[row, 4].Value = "Unfavorable Price Variance";
+			wsData.Cells[row, 5].Value = "Pending";
+			wsData.Cells[row, 6].Value = 1;
+		}
 
 		using (var range = wsData.Cells[2, 1, 7, 1])
 		{

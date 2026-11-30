@@ -139,6 +139,20 @@ public partial class DrawingTest
 		(ws.Drawings["shape6"] as ExcelShape).Font.Color = Color.Black;
 		(ws.Drawings["shape6"] as ExcelShape).Border.Fill.Color = Color.Black;
 
+		FormatShapes7And8(ws);
+
+		(ws.Drawings["shape9"] as ExcelShape).TextAlignment = eTextAlignment.Right;
+
+		(ws.Drawings["shape120"] as ExcelShape).LineEnds.TailEnd = eEndStyle.Oval;
+		(ws.Drawings["shape120"] as ExcelShape).LineEnds.TailEndSizeWidth = eEndSize.Large;
+		(ws.Drawings["shape120"] as ExcelShape).LineEnds.TailEndSizeHeight = eEndSize.Large;
+		(ws.Drawings["shape120"] as ExcelShape).LineEnds.HeadEnd = eEndStyle.Arrow;
+		(ws.Drawings["shape120"] as ExcelShape).LineEnds.HeadEndSizeHeight = eEndSize.Small;
+		(ws.Drawings["shape120"] as ExcelShape).LineEnds.HeadEndSizeWidth = eEndSize.Small;
+	}
+
+	private static void FormatShapes7And8(ExcelWorksheet ws)
+	{
 		(ws.Drawings["shape7"] as ExcelShape).Fill.Style = eFillStyle.SolidFill;
 		(ws.Drawings["shape7"] as ExcelShape).Fill.Color = Color.Gray;
 		(ws.Drawings["shape7"] as ExcelShape).Border.Fill.Style = eFillStyle.SolidFill;
@@ -158,15 +172,6 @@ public partial class DrawingTest
 		(ws.Drawings["shape8"] as ExcelShape).Font.LatinFont = "Miriam";
 		(ws.Drawings["shape8"] as ExcelShape).Font.UnderLineColor = Color.CadetBlue;
 		(ws.Drawings["shape8"] as ExcelShape).Font.UnderLine = eUnderLineType.Single;
-
-		(ws.Drawings["shape9"] as ExcelShape).TextAlignment = eTextAlignment.Right;
-
-		(ws.Drawings["shape120"] as ExcelShape).LineEnds.TailEnd = eEndStyle.Oval;
-		(ws.Drawings["shape120"] as ExcelShape).LineEnds.TailEndSizeWidth = eEndSize.Large;
-		(ws.Drawings["shape120"] as ExcelShape).LineEnds.TailEndSizeHeight = eEndSize.Large;
-		(ws.Drawings["shape120"] as ExcelShape).LineEnds.HeadEnd = eEndStyle.Arrow;
-		(ws.Drawings["shape120"] as ExcelShape).LineEnds.HeadEndSizeHeight = eEndSize.Small;
-		(ws.Drawings["shape120"] as ExcelShape).LineEnds.HeadEndSizeWidth = eEndSize.Small;
 	}
 	[TestMethod]
 	[Ignore]

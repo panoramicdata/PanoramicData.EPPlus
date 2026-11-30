@@ -58,7 +58,7 @@ public static class Sample16
 		var ws = package.Workbook.Worksheets.Add("SEKRates");
 
 		//Load the sample data with a Swedish culture setting
-		ws.Cells["A1"].LoadFromText(txt, new ExcelTextFormat() { Delimiter = ';', Culture = CultureInfo.GetCultureInfo("sv-SE") }, TableStyles.Light10, true);
+		ws.Cells["A1"].LoadFromText(txt, new ExcelTextFormat { Delimiter = ';', Culture = CultureInfo.GetCultureInfo("sv-SE") }, TableStyles.Light10, true);
 		ws.Cells["A2:A12"].Style.Numberformat.Format = "yyyy-mm-dd";
 
 		// Add a column sparkline for  all currencies

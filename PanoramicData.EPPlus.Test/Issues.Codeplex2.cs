@@ -133,7 +133,7 @@ public partial class Issues
 	public void Issue14988()
 	{
 		var guid = Guid.NewGuid().ToString("N");
-		using var outputStream = new FileStream(@"C:\temp\" + guid + ".xlsx", FileMode.Create);
+		using var outputStream = new FileStream(Path.Combine(@"C:\temp", guid + ".xlsx"), FileMode.Create);
 		using var inputStream = new FileStream(@"C:\temp\bug2.xlsx", FileMode.Open);
 		using var package = new ExcelPackage(outputStream, inputStream, "Test");
 		var ws = package.Workbook.Worksheets.Add("Test empty");

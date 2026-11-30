@@ -47,7 +47,7 @@ public static class Sample13
 		public DateTime Created { get; set; }
 		public DateTime LastModified { get; set; }
 
-		public bool IsDirectory = false;                  //This is a field variable
+		public bool IsDirectory { get; set; }
 
 		public override string ToString() => IsDirectory ? Name + "\t<Dir>" : Name + "\t" + Size.ToString("#,##0");
 	}
@@ -77,6 +77,15 @@ public static class Sample13
 		wsEnum.Cells[2, 2, dt.Rows.Count - 1, 2].Style.Numberformat.Format = "mm-dd-yy";
 		wsEnum.Cells[wsEnum.Dimension.Address].AutoFitColumns();
 
+		AddListSheet(pck, dt);
+
+		//...and save
+		var fi = Utils.GetFileInfo("sample13.xlsx");
+		pck.SaveAs(fi);
+	}
+
+	private static void AddListSheet(ExcelPackage pck, DataTable dt)
+	{
 		//Load a list of FileDTO objects from the datatable...
 		var wsList = pck.Workbook.Worksheets.Add("FromList");
 		var list = (from row in dt.Select()
@@ -120,17 +129,13 @@ public static class Sample13
 											  BindingFlags.Instance | BindingFlags.Public,
 											  [
 												  typeof(FileDTO).GetProperty("Name"),
-												  typeof(FileDTO).GetField("IsDirectory"),
+												  typeof(FileDTO).GetProperty("IsDirectory"),
 												  typeof(FileDTO).GetMethod("ToString")]
 											  );
 
 		ExcelTableCollection.GetFromRange(rng).Columns[2].Name = "Description";
 
 		wsList.Cells[wsList.Dimension.Address].AutoFitColumns();
-
-		//...and save
-		var fi = Utils.GetFileInfo("sample13.xlsx");
-		pck.SaveAs(fi);
 	}
 	private static DataTable GetDataTable(DirectoryInfo dir)
 	{

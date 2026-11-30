@@ -55,15 +55,7 @@ public static class Sample12
 	}
 	public static string RunSample12(string connectionStr)
 	{
-		var list = new List<SalesDTO>();
-		if (connectionStr == "")
-		{
-			list = GetRandomData();
-		}
-		else
-		{
-			list = GetDataFromSQL(connectionStr);
-		}
+		var list = connectionStr == "" ? GetRandomData() : GetDataFromSQL(connectionStr);
 
 		var newFile = Utils.GetFileInfo("sample12.xlsx");
 		using (ExcelPackage pck = new(newFile))
@@ -95,37 +87,7 @@ public static class Sample12
 			chart.SetPosition(1, 0, 4, 0);
 			chart.SetSize(600, 400);
 
-			var wsPivot2 = pck.Workbook.Worksheets.Add("PivotDateGrp");
-			var pivotTable2 = wsPivot2.PivotTables.Add(wsPivot2.Cells["A3"], dataRange, "PerEmploeeAndQuarter");
-
-			pivotTable2.RowFields.Add(pivotTable2.Fields["Name"]);
-
-			//Add a rowfield
-			var rowField = pivotTable2.RowFields.Add(pivotTable2.Fields["OrderDate"]);
-			//This is a date field so we want to group by Years and quaters. This will create one additional field for years.
-			rowField.AddDateGrouping(eDateGroupBy.Years | eDateGroupBy.Quarters);
-			//Get the Quaters field and change the texts
-			var quaterField = pivotTable2.Fields.GetDateGroupField(eDateGroupBy.Quarters);
-			quaterField.Items[0].Text = "<"; //Values below min date, but we use auto so its not used
-			quaterField.Items[1].Text = "Q1";
-			quaterField.Items[2].Text = "Q2";
-			quaterField.Items[3].Text = "Q3";
-			quaterField.Items[4].Text = "Q4";
-			quaterField.Items[5].Text = ">"; //Values above max date, but we use auto so its not used
-
-			//Add a pagefield
-			var pageField = pivotTable2.PageFields.Add(pivotTable2.Fields["Title"]);
-
-			//Add the data fields and format them
-			dataField = pivotTable2.DataFields.Add(pivotTable2.Fields["SubTotal"]);
-			dataField.Format = "#,##0";
-			dataField = pivotTable2.DataFields.Add(pivotTable2.Fields["Tax"]);
-			dataField.Format = "#,##0";
-			dataField = pivotTable2.DataFields.Add(pivotTable2.Fields["Freight"]);
-			dataField.Format = "#,##0";
-
-			//We want the datafields to appear in columns
-			pivotTable2.DataOnRows = false;
+			AddDateGroupedPivot(pck, dataRange);
 
 			pck.Save();
 		}
@@ -133,16 +95,51 @@ public static class Sample12
 		return newFile.FullName;
 	}
 
+	private static void AddDateGroupedPivot(ExcelPackage pck, ExcelRangeBase dataRange)
+	{
+		var wsPivot2 = pck.Workbook.Worksheets.Add("PivotDateGrp");
+		var pivotTable2 = wsPivot2.PivotTables.Add(wsPivot2.Cells["A3"], dataRange, "PerEmploeeAndQuarter");
+
+		pivotTable2.RowFields.Add(pivotTable2.Fields["Name"]);
+
+		//Add a rowfield
+		var rowField = pivotTable2.RowFields.Add(pivotTable2.Fields["OrderDate"]);
+		//This is a date field so we want to group by Years and quaters. This will create one additional field for years.
+		rowField.AddDateGrouping(eDateGroupBy.Years | eDateGroupBy.Quarters);
+		//Get the Quaters field and change the texts
+		var quaterField = pivotTable2.Fields.GetDateGroupField(eDateGroupBy.Quarters);
+		quaterField.Items[0].Text = "<"; //Values below min date, but we use auto so its not used
+		quaterField.Items[1].Text = "Q1";
+		quaterField.Items[2].Text = "Q2";
+		quaterField.Items[3].Text = "Q3";
+		quaterField.Items[4].Text = "Q4";
+		quaterField.Items[5].Text = ">"; //Values above max date, but we use auto so its not used
+
+		//Add a pagefield
+		pivotTable2.PageFields.Add(pivotTable2.Fields["Title"]);
+
+		//Add the data fields and format them
+		var dataField = pivotTable2.DataFields.Add(pivotTable2.Fields["SubTotal"]);
+		dataField.Format = "#,##0";
+		dataField = pivotTable2.DataFields.Add(pivotTable2.Fields["Tax"]);
+		dataField.Format = "#,##0";
+		dataField = pivotTable2.DataFields.Add(pivotTable2.Fields["Freight"]);
+		dataField.Format = "#,##0";
+
+		//We want the datafields to appear in columns
+		pivotTable2.DataOnRows = false;
+	}
+
 	private static List<SalesDTO> GetRandomData()
 	{
 		List<SalesDTO> ret = [];
-		var firstNames = new string[] { "John", "Gunnar", "Karl", "Alice" };
-		var lastNames = new string[] { "Smith", "Johansson", "Lindeman" };
+		string[] firstNames = ["John", "Gunnar", "Karl", "Alice"];
+		string[] lastNames = ["Smith", "Johansson", "Lindeman"];
 		Random r = new();
 		for (var i = 0; i < 500; i++)
 		{
 			ret.Add(
-				new SalesDTO()
+				new SalesDTO
 				{
 					FirstName = firstNames[r.Next(4)],
 					LastName = lastNames[r.Next(3)],
