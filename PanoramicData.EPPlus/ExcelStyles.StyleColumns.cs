@@ -28,21 +28,9 @@ public sealed partial class ExcelStyles
 
 	private void SetStyleColumnRange(StyleBase sender, StyleChangeEventArgs e, ExcelAddressBase address, ExcelWorksheet ws, Dictionary<int, int> styleCashe)
 	{
-		ExcelColumn column;
 		int col = address.Start.Column, row = 0;
-		bool isNew;
 		//Get the startcolumn
-		object o = null;
-		if (!ws.ExistsValueInner(0, address.Start.Column, ref o))
-		{
-			column = ws.Column(address.Start.Column);
-			isNew = true;
-		}
-		else
-		{
-			column = (ExcelColumn)o;
-			isNew = false;
-		}
+		var column = GetStartColumn(ws, address.Start.Column, out var isNew);
 
 		var prevColumMax = column.ColumnMax;
 		while (column.ColumnMin <= address.End.Column)
@@ -77,14 +65,32 @@ public sealed partial class ExcelStyles
 
 		if (column._columnMax < address.End.Column)
 		{
-			var newCol = ws.Column(column._columnMax + 1) as ExcelColumn;
-			newCol._columnMax = address.End.Column;
-
-			var s = ws.GetStyleInner(0, column.ColumnMin);
-			ws.SetStyleInner(0, column.ColumnMin, GetOrAddStyleId(sender, e, styleCashe, s));
-
-			column._columnMax = address.End.Column;
+			ExtendColumnToEnd(sender, e, address, ws, styleCashe, column);
 		}
+	}
+
+	private static ExcelColumn GetStartColumn(ExcelWorksheet ws, int startColumn, out bool isNew)
+	{
+		object o = null;
+		if (!ws.ExistsValueInner(0, startColumn, ref o))
+		{
+			isNew = true;
+			return ws.Column(startColumn);
+		}
+
+		isNew = false;
+		return (ExcelColumn)o;
+	}
+
+	private void ExtendColumnToEnd(StyleBase sender, StyleChangeEventArgs e, ExcelAddressBase address, ExcelWorksheet ws, Dictionary<int, int> styleCashe, ExcelColumn column)
+	{
+		var newCol = ws.Column(column._columnMax + 1) as ExcelColumn;
+		newCol._columnMax = address.End.Column;
+
+		var s = ws.GetStyleInner(0, column.ColumnMin);
+		ws.SetStyleInner(0, column.ColumnMin, GetOrAddStyleId(sender, e, styleCashe, s));
+
+		column._columnMax = address.End.Column;
 	}
 
 	private ExcelColumn CloseColumnRange(StyleBase sender, StyleChangeEventArgs e, ExcelAddressBase address, ExcelWorksheet ws, Dictionary<int, int> styleCashe, ExcelColumn column, bool isNew)

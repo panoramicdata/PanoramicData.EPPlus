@@ -796,92 +796,110 @@ public sealed class ExcelPackage : IDisposable
 	/// This method recursively calls the Save method on all sub-components.
 	/// We close the package after the save is done.
 	/// </summary>
-	[SuppressMessage("Major Code Smell", "S112:General or reserved exceptions should never be thrown", Justification = "Published behaviour: callers may catch this exact exception type, so it is kept.")]
 	public void Save()
 	{
 		try
 		{
-			if (_stream is MemoryStream && _stream.Length > 0)
-			{
-				//Close any open memorystream and "renew" then. This can occure if the package is saved twice. 
-				//The stream is left open on save to enable the user to read the stream-property.
-				//Non-memorystream streams will leave the closing to the user before saving a second time.
-				CloseStream();
-			}
-
+			CloseStreamBeforeResave();
 			Workbook.Save();
 			if (File == null)
 			{
-				if (Encryption.IsEncrypted)
-				{
-					var ms = new MemoryStream();
-					_package.Save(ms);
-					var file = ms.ToArray();
-					EncryptedPackageHandler eph = new();
-					var msEnc = eph.EncryptPackage(file, Encryption);
-					CopyStream(msEnc, ref _stream);
-				}
-				else
-				{
-					_package.Save(_stream);
-				}
-
-				_stream.Flush();
-				Packaging.ZipPackage.Close();
+				SaveToStream();
 			}
 			else
 			{
-				if (System.IO.File.Exists(File.FullName))
-				{
-					try
-					{
-						System.IO.File.Delete(File.FullName);
-					}
-					catch (Exception ex)
-					{
-						throw new Exception(string.Format("Error overwriting file {0}", File.FullName), ex);
-					}
-				}
-
-				_package.Save(_stream);
-				Packaging.ZipPackage.Close();
-				if (Stream is MemoryStream stream)
-				{
-					var fi = new FileStream(File.FullName, FileMode.Create);
-					//EncryptPackage
-					if (Encryption.IsEncrypted)
-					{
-						var file = stream.ToArray();
-						EncryptedPackageHandler eph = new();
-						var ms = eph.EncryptPackage(file, Encryption);
-
-						fi.Write(ms.ToArray(), 0, (int)ms.Length);
-					}
-					else
-					{
-						fi.Write(stream.ToArray(), 0, (int)Stream.Length);
-					}
-
-					fi.Close();
-					fi.Dispose();
-				}
-				else
-				{
-					System.IO.File.WriteAllBytes(File.FullName, GetAsByteArray(false));
-				}
+				SaveToFile();
 			}
+		}
+		catch (Exception ex) when (File != null)
+		{
+			throw new InvalidOperationException(string.Format("Error saving file {0}", File.FullName), ex);
+		}
+	}
+
+	private void CloseStreamBeforeResave()
+	{
+		if (_stream is MemoryStream && _stream.Length > 0)
+		{
+			//Close any open memorystream and "renew" then. This can occure if the package is saved twice.
+			//The stream is left open on save to enable the user to read the stream-property.
+			//Non-memorystream streams will leave the closing to the user before saving a second time.
+			CloseStream();
+		}
+	}
+
+	private void SaveToStream()
+	{
+		if (Encryption.IsEncrypted)
+		{
+			var ms = new MemoryStream();
+			_package.Save(ms);
+			var file = ms.ToArray();
+			EncryptedPackageHandler eph = new();
+			var msEnc = eph.EncryptPackage(file, Encryption);
+			CopyStream(msEnc, ref _stream);
+		}
+		else
+		{
+			_package.Save(_stream);
+		}
+
+		_stream.Flush();
+		Packaging.ZipPackage.Close();
+	}
+
+	private void SaveToFile()
+	{
+		DeleteExistingFile();
+		_package.Save(_stream);
+		Packaging.ZipPackage.Close();
+		if (Stream is MemoryStream stream)
+		{
+			WriteStreamToFile(stream);
+		}
+		else
+		{
+			System.IO.File.WriteAllBytes(File.FullName, GetAsByteArray(false));
+		}
+	}
+
+	[SuppressMessage("Major Code Smell", "S112:General or reserved exceptions should never be thrown", Justification = "Published behaviour: callers may catch this exact exception type, so it is kept.")]
+	private void DeleteExistingFile()
+	{
+		if (!System.IO.File.Exists(File.FullName))
+		{
+			return;
+		}
+
+		try
+		{
+			System.IO.File.Delete(File.FullName);
 		}
 		catch (Exception ex)
 		{
-			if (File == null)
-			{
-				throw;
-			}
-			else
-			{
-				throw new InvalidOperationException(string.Format("Error saving file {0}", File.FullName), ex);
-			}
+			throw new Exception(string.Format("Error overwriting file {0}", File.FullName), ex);
 		}
+	}
+
+	private void WriteStreamToFile(MemoryStream stream)
+	{
+		var fi = new FileStream(File.FullName, FileMode.Create);
+		//EncryptPackage
+		if (Encryption.IsEncrypted)
+		{
+			var file = stream.ToArray();
+			EncryptedPackageHandler eph = new();
+			var ms = eph.EncryptPackage(file, Encryption);
+
+			fi.Write(ms.ToArray(), 0, (int)ms.Length);
+		}
+		else
+		{
+			fi.Write(stream.ToArray(), 0, (int)Stream.Length);
+		}
+
+		fi.Close();
+		fi.Dispose();
 	}
 	/// <summary>
 	/// Saves all the components back into the package.
