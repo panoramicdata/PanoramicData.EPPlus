@@ -118,7 +118,7 @@ public class ExpressionEvaluator
 		return _wildCardValueMatcher.IsMatch(expression, left) == 0;
 	}
 
-	private bool EvaluateWithOperator(object left, string right, IOperator op)
+	private static bool? EvaluateNullOperand(object left, string right, IOperator op)
 	{
 		if (left == null && right == string.Empty)
 		{
@@ -128,6 +128,17 @@ public class ExpressionEvaluator
 		if (left == null ^ right == string.Empty)
 		{
 			return op.Operator == Operators.NotEqualTo;
+		}
+
+		return null;
+	}
+
+	private bool EvaluateWithOperator(object left, string right, IOperator op)
+	{
+		var nullOperandResult = EvaluateNullOperand(left, right, op);
+		if (nullOperandResult.HasValue)
+		{
+			return nullOperandResult.Value;
 		}
 
 		var leftIsNumeric = TryConvertToDouble(left, out var leftNum);

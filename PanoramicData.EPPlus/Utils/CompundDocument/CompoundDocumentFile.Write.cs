@@ -103,17 +103,25 @@ internal partial class CompoundDocumentFile
 			return pos + listAdd;
 		}
 
+		SetLeftSibling(listAdd, children, fromPos, pos, lPos);
+		SetRightSibling(listAdd, children, toPos, pos, rPos);
+		return pos + listAdd;
+	}
+
+	private static void SetLeftSibling(int listAdd, List<CompoundDocumentItem> children, int fromPos, int pos, int lPos)
+	{
 		if (lPos > -1 && lPos >= fromPos)
 		{
-			item.LeftSibling = SetSiblings(listAdd, children, fromPos, pos - 1, item.LeftSibling);
+			children[pos].LeftSibling = SetSiblings(listAdd, children, fromPos, pos - 1, children[pos].LeftSibling);
 		}
+	}
 
+	private static void SetRightSibling(int listAdd, List<CompoundDocumentItem> children, int toPos, int pos, int rPos)
+	{
 		if (rPos < children.Count && rPos <= toPos)
 		{
-			item.RightSibling = SetSiblings(listAdd, children, pos + 1, toPos, item.RightSibling);
+			children[pos].RightSibling = SetSiblings(listAdd, children, pos + 1, toPos, children[pos].RightSibling);
 		}
-
-		return pos + listAdd;
 	}
 
 	private static bool BothHandled(List<CompoundDocumentItem> children, int lPos, int rPos) => children[lPos]._handled && children[rPos]._handled;

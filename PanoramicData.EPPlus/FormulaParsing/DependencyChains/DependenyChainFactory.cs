@@ -169,7 +169,7 @@ internal static class DependencyChainFactory
 	}
 	/// <summary>
 	/// This method follows the calculation chain to get the order of the calculation
-	/// Goto (!) is used internally to prevent stackoverflow on extremely large dependency trees (that is, many recursive formulas).
+	/// The walk is iterative, with an explicit stack, to prevent stackoverflow on extremely large dependency trees (that is, many recursive formulas).
 	/// </summary>
 	/// <param name="depChain">The dependency chain object</param>
 	/// <param name="lexer">The formula tokenizer</param>
@@ -180,47 +180,31 @@ internal static class DependencyChainFactory
 	private static void FollowChain(DependencyChain depChain, ILexer lexer, ExcelWorkbook wb, ExcelWorksheet ws, FormulaCell f, ExcelCalculationOption options)
 	{
 		Stack<FormulaCell> stack = new();
-	iterateToken:
+		var step = ChainStep.IterateTokens;
+		while (step != ChainStep.Done)
+		{
+			step = step == ChainStep.IterateTokens
+				? FollowTokens(depChain, lexer, wb, ws, ref f, stack, options)
+				: FollowCells(depChain, lexer, ws, ref f, stack, options);
+		}
+	}
+
+	// The walk is a loop over two steps rather than recursion, to avoid stack overflow on extremely large dependency trees.
+	private enum ChainStep
+	{
+		IterateTokens,
+		IterateCells,
+		Done,
+	}
+
+	private static ChainStep FollowTokens(DependencyChain depChain, ILexer lexer, ExcelWorkbook wb, ExcelWorksheet ws, ref FormulaCell f, Stack<FormulaCell> stack, ExcelCalculationOption options)
+	{
 		while (f.tokenIx < f.Tokens.Count)
 		{
-			var t = f.Tokens[f.tokenIx];
-			if (t.TokenType == TokenType.ExcelAddress)
+			var next = HandleToken(depChain, lexer, wb, ws, ref f, stack, f.Tokens[f.tokenIx], options);
+			if (next.HasValue)
 			{
-				if (TryStartAddressIteration(wb, ws, f, t, options))
-				{
-					goto iterateCells;
-				}
-			}
-			else if (t.TokenType == TokenType.NameValue)
-			{
-				var name = ResolveName(wb, f, t);
-				if (name != null)
-				{
-					if (string.IsNullOrEmpty(name.NameFormula))
-					{
-						if (name.NameValue == null)
-						{
-							f.iterator = new CellsStoreEnumerator<object>(f.ws._formulas, name.Start.Row,
-								name.Start.Column, name.End.Row, name.End.Column);
-							goto iterateCells;
-						}
-					}
-					else
-					{
-						var id = ExcelCellBase.GetCellID(name.LocalSheetId, name.Index, 0);
-
-						if (!depChain.index.ContainsKey(id))
-						{
-							var rf = CreateNameFormulaCell(lexer, wb, name);
-							depChain.Add(rf);
-							stack.Push(f);
-							f = rf;
-							goto iterateToken;
-						}
-
-						ThrowIfCircularNameReference(stack, id, name, options);
-					}
-				}
+				return next.Value;
 			}
 
 			f.tokenIx++;
@@ -230,12 +214,58 @@ internal static class DependencyChainFactory
 		if (stack.Count > 0)
 		{
 			f = stack.Pop();
-			goto iterateCells;
+			return ChainStep.IterateCells;
 		}
 
-		return;
-	iterateCells:
+		return ChainStep.Done;
+	}
 
+	private static ChainStep? HandleToken(DependencyChain depChain, ILexer lexer, ExcelWorkbook wb, ExcelWorksheet ws, ref FormulaCell f, Stack<FormulaCell> stack, Token t, ExcelCalculationOption options)
+	{
+		if (t.TokenType == TokenType.ExcelAddress)
+		{
+			return TryStartAddressIteration(wb, ws, f, t, options) ? ChainStep.IterateCells : null;
+		}
+
+		return t.TokenType == TokenType.NameValue ? HandleNameToken(depChain, lexer, wb, ref f, stack, t, options) : null;
+	}
+
+	private static ChainStep? HandleNameToken(DependencyChain depChain, ILexer lexer, ExcelWorkbook wb, ref FormulaCell f, Stack<FormulaCell> stack, Token t, ExcelCalculationOption options)
+	{
+		var name = ResolveName(wb, f, t);
+		if (name == null)
+		{
+			return null;
+		}
+
+		if (string.IsNullOrEmpty(name.NameFormula))
+		{
+			if (name.NameValue != null)
+			{
+				return null;
+			}
+
+			f.iterator = new CellsStoreEnumerator<object>(f.ws._formulas, name.Start.Row,
+				name.Start.Column, name.End.Row, name.End.Column);
+			return ChainStep.IterateCells;
+		}
+
+		var id = ExcelCellBase.GetCellID(name.LocalSheetId, name.Index, 0);
+		if (depChain.index.ContainsKey(id))
+		{
+			ThrowIfCircularNameReference(stack, id, name, options);
+			return null;
+		}
+
+		var rf = CreateNameFormulaCell(lexer, wb, name);
+		depChain.Add(rf);
+		stack.Push(f);
+		f = rf;
+		return ChainStep.IterateTokens;
+	}
+
+	private static ChainStep FollowCells(DependencyChain depChain, ILexer lexer, ExcelWorksheet ws, ref FormulaCell f, Stack<FormulaCell> stack, ExcelCalculationOption options)
+	{
 		while (f.iterator != null && f.iterator.Next())
 		{
 			var v = f.iterator.Value;
@@ -251,24 +281,28 @@ internal static class DependencyChainFactory
 				depChain.Add(rf);
 				stack.Push(f);
 				f = rf;
-				goto iterateToken;
+				return ChainStep.IterateTokens;
 			}
 
 			var circularParent = FindCircularCellReference(stack, id);
 			if (circularParent != null)
 			{
-				if (!options.AllowCirculareReferences)
-				{
-					throw new CircularReferenceException(string.Format("Circular Reference in cell {0}!{1}", circularParent.ws.Name, ExcelCellBase.GetAddress(f.Row, f.Column)));
-				}
-
+				ThrowIfCircularReferencesNotAllowed(circularParent, f, options);
 				f = stack.Pop();
-				goto iterateCells;
+				return ChainStep.IterateCells;
 			}
 		}
 
 		f.tokenIx++;
-		goto iterateToken;
+		return ChainStep.IterateTokens;
+	}
+
+	private static void ThrowIfCircularReferencesNotAllowed(FormulaCell circularParent, FormulaCell f, ExcelCalculationOption options)
+	{
+		if (!options.AllowCirculareReferences)
+		{
+			throw new CircularReferenceException(string.Format("Circular Reference in cell {0}!{1}", circularParent.ws.Name, ExcelCellBase.GetAddress(f.Row, f.Column)));
+		}
 	}
 
 	private static string GetCellFormula(ExcelWorksheet formulaSheet, object value, int row, int column, string worksheetName) =>

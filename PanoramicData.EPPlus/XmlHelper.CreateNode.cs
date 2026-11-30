@@ -30,41 +30,51 @@ public abstract partial class XmlHelper
 			var subNode = node.SelectSingleNode(subPath, NameSpaceManager);
 			if (subNode == null || (i == subPath.Length - 1 && addNew))
 			{
-				if (SchemaNodeOrder != null && subPath[0] != '@')
-				{
-					first = false;
-					prependNode = GetPrependNode(subPath, node);
-				}
-
-				SplitNodeName(subPath, out var nodePrefix, out var nodeName, out var nameSpaceURI);
-				if (subPath.StartsWith('@'))
-				{
-					var addedAtt = node.OwnerDocument.CreateAttribute(subPath[1..], nameSpaceURI);  //nameSpaceURI
-					node.Attributes.Append(addedAtt);
-				}
-				else
-				{
-					subNode = CreateNodeElement(node, nodePrefix, nodeName, nameSpaceURI);
-					if (prependNode != null)
-					{
-						node.InsertBefore(subNode, prependNode);
-						prependNode = null;
-					}
-					else if (first)
-					{
-						node.PrependChild(subNode);
-					}
-					else
-					{
-						node.AppendChild(subNode);
-					}
-				}
+				subNode = AddSubNode(node, subNode, subPath, ref first, ref prependNode);
 			}
 
 			node = subNode;
 		}
 
 		return node;
+	}
+
+	private XmlNode AddSubNode(XmlNode node, XmlNode subNode, string subPath, ref bool first, ref XmlNode prependNode)
+	{
+		if (SchemaNodeOrder != null && subPath[0] != '@')
+		{
+			first = false;
+			prependNode = GetPrependNode(subPath, node);
+		}
+
+		SplitNodeName(subPath, out var nodePrefix, out var nodeName, out var nameSpaceURI);
+		if (subPath.StartsWith('@'))
+		{
+			var addedAtt = node.OwnerDocument.CreateAttribute(subPath[1..], nameSpaceURI);  //nameSpaceURI
+			node.Attributes.Append(addedAtt);
+			return subNode;
+		}
+
+		subNode = CreateNodeElement(node, nodePrefix, nodeName, nameSpaceURI);
+		InsertNewElement(node, subNode, ref prependNode, first);
+		return subNode;
+	}
+
+	private static void InsertNewElement(XmlNode node, XmlNode subNode, ref XmlNode prependNode, bool first)
+	{
+		if (prependNode != null)
+		{
+			node.InsertBefore(subNode, prependNode);
+			prependNode = null;
+		}
+		else if (first)
+		{
+			node.PrependChild(subNode);
+		}
+		else
+		{
+			node.AppendChild(subNode);
+		}
 	}
 
 	private void SplitNodeName(string subPath, out string nodePrefix, out string nodeName, out string nameSpaceURI)

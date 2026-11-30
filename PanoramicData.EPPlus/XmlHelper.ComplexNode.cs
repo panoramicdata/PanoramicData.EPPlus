@@ -233,30 +233,7 @@ public abstract partial class XmlHelper
 	// The insert order and reference node carry over to the following path segments.
 	private void InsertComplexChild(XmlNode node, XmlNode subNode, string nodeName, ref eNodeInsertOrder nodeInsertOrder, ref XmlNode? referenceNode)
 	{
-		// Check if we need to use the "SchemaOrder"
-		if (nodeInsertOrder == eNodeInsertOrder.SchemaOrder)
-		{
-			// Check if the Schema Order List is empty
-			if (SchemaNodeOrder == null || SchemaNodeOrder.Length == 0)
-			{
-				// Use the "Insert Last" option when Schema Order List is empty
-				nodeInsertOrder = eNodeInsertOrder.Last;
-			}
-			else
-			{
-				// Find the prepend node in order to insert
-				referenceNode = GetPrependNode(nodeName, node);
-
-				if (referenceNode != null)
-				{
-					nodeInsertOrder = eNodeInsertOrder.Before;
-				}
-				else
-				{
-					nodeInsertOrder = eNodeInsertOrder.Last;
-				}
-			}
-		}
+		ResolveSchemaInsertOrder(node, nodeName, ref nodeInsertOrder, ref referenceNode);
 
 		switch (nodeInsertOrder)
 		{
@@ -280,5 +257,26 @@ public abstract partial class XmlHelper
 			default:
 				throw new ArgumentOutOfRangeException(nameof(nodeInsertOrder), nodeInsertOrder, "The insert order must be resolved before the node is inserted.");
 		}
+	}
+
+	private void ResolveSchemaInsertOrder(XmlNode node, string nodeName, ref eNodeInsertOrder nodeInsertOrder, ref XmlNode? referenceNode)
+	{
+		// Check if we need to use the "SchemaOrder"
+		if (nodeInsertOrder != eNodeInsertOrder.SchemaOrder)
+		{
+			return;
+		}
+
+		// Check if the Schema Order List is empty
+		if (SchemaNodeOrder == null || SchemaNodeOrder.Length == 0)
+		{
+			// Use the "Insert Last" option when Schema Order List is empty
+			nodeInsertOrder = eNodeInsertOrder.Last;
+			return;
+		}
+
+		// Find the prepend node in order to insert
+		referenceNode = GetPrependNode(nodeName, node);
+		nodeInsertOrder = referenceNode != null ? eNodeInsertOrder.Before : eNodeInsertOrder.Last;
 	}
 }

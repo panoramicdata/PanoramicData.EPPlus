@@ -101,17 +101,7 @@ public sealed partial class ExcelStyles
 
 	private int UpdateNamedStylesXml(int normalIx, out XmlNode cellXfsNode)
 	{
-		var styleXfsNode = _styleXml.SelectSingleNode(CellStyleXfsPath, _nameSpaceManager);
-		if (styleXfsNode == null && NamedStyles.Count > 0)
-		{
-			CreateNode(CellStyleXfsPath);
-			styleXfsNode = _styleXml.SelectSingleNode(CellStyleXfsPath, _nameSpaceManager);
-		}
-
-		if (NamedStyles.Count > 0)
-		{
-			styleXfsNode.RemoveAll();
-		}
+		var styleXfsNode = PrepareStyleXfsNode();
 		//NamedStyles
 		var count = normalIx > -1 ? 1 : 0;  //If we have a normal style, we make sure it's added first.
 
@@ -127,6 +117,32 @@ public sealed partial class ExcelStyles
 			AddNamedStyle(0, styleXfsNode, cellXfsNode, NamedStyles[normalIx]);
 		}
 
+		count = AddOtherNamedStyles(count, styleXfsNode, cellXfsNode, cellStyleNode);
+		SetCountAttribute(cellStyleNode, count);
+		SetCountAttribute(styleXfsNode, count);
+
+		return count;
+	}
+
+	private XmlNode PrepareStyleXfsNode()
+	{
+		var styleXfsNode = _styleXml.SelectSingleNode(CellStyleXfsPath, _nameSpaceManager);
+		if (styleXfsNode == null && NamedStyles.Count > 0)
+		{
+			CreateNode(CellStyleXfsPath);
+			styleXfsNode = _styleXml.SelectSingleNode(CellStyleXfsPath, _nameSpaceManager);
+		}
+
+		if (NamedStyles.Count > 0)
+		{
+			styleXfsNode.RemoveAll();
+		}
+
+		return styleXfsNode;
+	}
+
+	private int AddOtherNamedStyles(int count, XmlNode styleXfsNode, XmlNode cellXfsNode, XmlNode cellStyleNode)
+	{
 		foreach (var style in NamedStyles)
 		{
 			if (!style.Name.Equals("normal", StringComparison.OrdinalIgnoreCase))
@@ -141,17 +157,15 @@ public sealed partial class ExcelStyles
 			cellStyleNode.AppendChild(style.CreateXmlNode(_styleXml.CreateElement("cellStyle", ExcelPackage.schemaMain)));
 		}
 
-		if (cellStyleNode != null)
-		{
-			(cellStyleNode as XmlElement).SetAttribute("count", count.ToString());
-		}
-
-		if (styleXfsNode != null)
-		{
-			(styleXfsNode as XmlElement).SetAttribute("count", count.ToString());
-		}
-
 		return count;
+	}
+
+	private static void SetCountAttribute(XmlNode node, int count)
+	{
+		if (node != null)
+		{
+			(node as XmlElement).SetAttribute("count", count.ToString());
+		}
 	}
 	private void AddNamedStyle(int id, XmlNode styleXfsNode, XmlNode cellXfsNode, ExcelNamedStyleXml style)
 	{

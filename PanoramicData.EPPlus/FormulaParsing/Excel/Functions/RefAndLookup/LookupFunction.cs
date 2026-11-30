@@ -68,14 +68,12 @@ public abstract class LookupFunction : ExcelFunction
 
 	protected CompileResult Lookup(LookupNavigator navigator, LookupArguments lookupArgs)
 	{
-		object lastValue = null;
-		object lastLookupValue = null;
-		int? lastMatchResult = null;
 		if (lookupArgs.SearchedValue == null)
 		{
 			return new CompileResult(eErrorType.NA);
 		}
 
+		var state = new RangeLookupState();
 		do
 		{
 			var matchResult = IsMatch(navigator.CurrentValue, lookupArgs.SearchedValue);
@@ -84,28 +82,43 @@ public abstract class LookupFunction : ExcelFunction
 				return _compileResultFactory.Create(navigator.GetLookupValue());
 			}
 
-			if (ReachedEndOfValues(lastValue, navigator))
+			if (ReachedEndOfValues(state.LastValue, navigator))
 			{
 				break;
 			}
 
-			if (!lookupArgs.RangeLookup)
-			{
-				continue;
-			}
-
-			if (TryGetRangeLookupResult(lastValue, matchResult, lastMatchResult, lastLookupValue, out var rangeResult))
+			if (lookupArgs.RangeLookup && TryAdvanceRangeLookup(state, matchResult, navigator, out var rangeResult))
 			{
 				return rangeResult;
 			}
-
-			lastMatchResult = matchResult;
-			lastValue = navigator.CurrentValue;
-			lastLookupValue = navigator.GetLookupValue();
 		}
 		while (navigator.MoveNext());
 
-		return lookupArgs.RangeLookup ? _compileResultFactory.Create(lastLookupValue) : new CompileResult(eErrorType.NA);
+		return GetLookupEndResult(lookupArgs, state);
+	}
+
+	private sealed class RangeLookupState
+	{
+		public object LastValue { get; set; }
+
+		public object LastLookupValue { get; set; }
+
+		public int? LastMatchResult { get; set; }
+	}
+
+	private CompileResult GetLookupEndResult(LookupArguments lookupArgs, RangeLookupState state) => lookupArgs.RangeLookup ? _compileResultFactory.Create(state.LastLookupValue) : new CompileResult(eErrorType.NA);
+
+	private bool TryAdvanceRangeLookup(RangeLookupState state, int matchResult, LookupNavigator navigator, out CompileResult result)
+	{
+		if (TryGetRangeLookupResult(state.LastValue, matchResult, state.LastMatchResult, state.LastLookupValue, out result))
+		{
+			return true;
+		}
+
+		state.LastMatchResult = matchResult;
+		state.LastValue = navigator.CurrentValue;
+		state.LastLookupValue = navigator.GetLookupValue();
+		return false;
 	}
 
 	private static bool ReachedEndOfValues(object lastValue, LookupNavigator navigator) => lastValue != null && navigator.CurrentValue == null;

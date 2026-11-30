@@ -40,35 +40,35 @@ public class Days360 : ExcelFunction
 
 	private static (int StartDay, int EndDay) AdjustDaysUs(System.DateTime dt1, System.DateTime dt2)
 	{
-		var startMonth = dt1.Month;
+		var (startDay, endDay) = AdjustEndOfFebruary(dt1, dt2);
+		return AdjustThirtyFirst(startDay, endDay);
+	}
+
+	private static (int StartDay, int EndDay) AdjustEndOfFebruary(System.DateTime dt1, System.DateTime dt2)
+	{
 		var startDay = dt1.Day;
-		var endMonth = dt2.Month;
 		var endDay = dt2.Day;
 		var nDaysInFeb = new GregorianCalendar().IsLeapYear(dt1.Year) ? 29 : 28;
-		var startIsEndOfFebruary = startMonth == 2 && startDay == nDaysInFeb;
+		var startIsEndOfFebruary = dt1.Month == 2 && startDay == nDaysInFeb;
+		var endIsEndOfFebruary = dt2.Month == 2 && endDay == nDaysInFeb;
 
 		// Both dates on the last day of February: D2 becomes 30.
-		if (startIsEndOfFebruary && endMonth == 2 && endDay == nDaysInFeb)
+		if (startIsEndOfFebruary && endIsEndOfFebruary)
 		{
 			endDay = 30;
 		}
 
-		if (startIsEndOfFebruary)
-		{
-			startDay = 30;
-		}
+		return (startIsEndOfFebruary ? 30 : startDay, endDay);
+	}
 
+	private static (int StartDay, int EndDay) AdjustThirtyFirst(int startDay, int endDay)
+	{
 		if (endDay == 31 && (startDay == 30 || startDay == 31))
 		{
 			endDay = 30;
 		}
 
-		if (startDay == 31)
-		{
-			startDay = 30;
-		}
-
-		return (startDay, endDay);
+		return (startDay == 31 ? 30 : startDay, endDay);
 	}
 
 	private static int GetNumWholeMonths(System.DateTime dt1, System.DateTime dt2)

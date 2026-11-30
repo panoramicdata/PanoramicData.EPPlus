@@ -28,41 +28,43 @@ public sealed partial class ExcelStyles
 	private static int GetCachedRowOrColumnStyleId(ExcelWorksheet ws, Dictionary<int, int> rowCache, Dictionary<int, ExcelCoreValue> colCache, int row, int column)
 	{
 		// get row styleId with cache
-		if (!rowCache.ContainsKey(row))
+		if (!rowCache.TryGetValue(row, out var s))
 		{
-			rowCache.Add(row, ws._values.GetValue(row, 0)._styleId);
+			s = ws._values.GetValue(row, 0)._styleId;
+			rowCache.Add(row, s);
 		}
 
-		var s = rowCache[row];
-		if (s == 0)
+		if (s != 0)
 		{
-			// get column styleId with cache
-			if (!colCache.ContainsKey(column))
-			{
-				colCache.Add(column, ws._values.GetValue(0, column));
-			}
-
-			s = colCache[column]._styleId;
-			if (s == 0)
-			{
-				int r = 0, c = column;
-				if (ws._values.PrevCell(ref r, ref c))
-				{
-					if (!colCache.ContainsKey(c))
-					{
-						colCache.Add(c, ws._values.GetValue(0, c));
-					}
-
-					var val = colCache[c];
-					var colObj = (ExcelColumn)(val._value);
-					if (colObj != null && colObj.ColumnMax >= column) //Fixes issue 15174
-					{
-						s = val._styleId;
-					}
-				}
-			}
+			return s;
 		}
 
-		return s;
+		// get column styleId with cache
+		s = GetCachedColumnValue(ws, colCache, column)._styleId;
+		return s != 0 ? s : GetPreviousColumnStyleId(ws, colCache, column);
+	}
+
+	private static ExcelCoreValue GetCachedColumnValue(ExcelWorksheet ws, Dictionary<int, ExcelCoreValue> colCache, int column)
+	{
+		if (!colCache.TryGetValue(column, out var val))
+		{
+			val = ws._values.GetValue(0, column);
+			colCache.Add(column, val);
+		}
+
+		return val;
+	}
+
+	private static int GetPreviousColumnStyleId(ExcelWorksheet ws, Dictionary<int, ExcelCoreValue> colCache, int column)
+	{
+		int r = 0, c = column;
+		if (!ws._values.PrevCell(ref r, ref c))
+		{
+			return 0;
+		}
+
+		var val = GetCachedColumnValue(ws, colCache, c);
+		var colObj = (ExcelColumn)(val._value);
+		return colObj != null && colObj.ColumnMax >= column ? val._styleId : 0; //Fixes issue 15174
 	}
 }

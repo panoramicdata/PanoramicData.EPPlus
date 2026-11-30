@@ -150,6 +150,8 @@ public sealed partial class ExcelWorkbook
 		sw.Flush();
 	}
 
+	private static bool NeedsPreserveSpace(string t) => t.Length > 0 && (t[0] == ' ' || t[^1] == ' ' || t.Contains("  ") || t.Contains('\t') || t.Contains('\n'));   //Fixes issue 14849
+
 	private static void AppendSharedString(StringBuilder cache, string t, SharedStringItem ssi)
 	{
 		if (ssi.isRichText)
@@ -160,14 +162,7 @@ public sealed partial class ExcelWorkbook
 		}
 		else
 		{
-			if (t.Length > 0 && (t[0] == ' ' || t[^1] == ' ' || t.Contains("  ") || t.Contains('\t') || t.Contains('\n') || t.Contains('\n')))   //Fixes issue 14849
-			{
-				cache.Append("<si><t xml:space=\"preserve\">");
-			}
-			else
-			{
-				cache.Append("<si><t>");
-			}
+			cache.Append(NeedsPreserveSpace(t) ? "<si><t xml:space=\"preserve\">" : "<si><t>");
 
 			ConvertUtil.ExcelEncodeString(cache, ConvertUtil.ExcelEscapeString(t));
 			cache.Append("</t></si>");

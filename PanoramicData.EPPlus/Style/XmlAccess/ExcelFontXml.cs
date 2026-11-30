@@ -332,19 +332,7 @@ public sealed class ExcelFontXml : StyleXmlHelper
 		SetFlagNode(italicPath, _italic);
 		SetFlagNode(strikePath, _strike);
 
-		if (_underlineType == ExcelUnderLineType.None)
-		{
-			DeleteAllNode(underLinedPath);
-		}
-		else if (_underlineType == ExcelUnderLineType.Single)
-		{
-			CreateNode(underLinedPath);
-		}
-		else
-		{
-			var v = _underlineType.ToString();
-			SetXmlNodeString(underLinedPath + "/@val", v[..1].ToLower(CultureInfo.InvariantCulture) + v[1..]);
-		}
+		SetUnderlineNode();
 
 		if (_verticalAlign != "")
 		{
@@ -378,6 +366,23 @@ public sealed class ExcelFontXml : StyleXmlHelper
 		}
 
 		return TopNode;
+	}
+
+	private void SetUnderlineNode()
+	{
+		if (_underlineType == ExcelUnderLineType.None)
+		{
+			DeleteAllNode(underLinedPath);
+		}
+		else if (_underlineType == ExcelUnderLineType.Single)
+		{
+			CreateNode(underLinedPath);
+		}
+		else
+		{
+			var v = _underlineType.ToString();
+			SetXmlNodeString(underLinedPath + "/@val", v[..1].ToLower(CultureInfo.InvariantCulture) + v[1..]);
+		}
 	}
 
 	private void SetFlagNode(string path, bool value)

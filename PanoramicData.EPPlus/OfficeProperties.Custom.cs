@@ -46,27 +46,24 @@ public sealed partial class OfficeProperties
 		switch (localName)
 		{
 			case "filetime":
-				DateTime dt;
-				return DateTime.TryParse(value, out dt) ? dt : null;
+				return DateTime.TryParse(value, out var dt) ? dt : null;
 			case "i4":
-				int i;
-				return int.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out i) ? i : null;
+				return int.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out var i) ? i : null;
 			case "r8":
-				double d;
-				return double.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out d) ? d : null;
+				return double.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out var d) ? d : null;
 			case "bool":
-				if (value == "true")
-				{
-					return true;
-				}
-				else
-				{
-					return value == "false" ? false : null;
-				}
+				return ParseBoolean(value);
 			default:
 				return value;
 		}
 	}
+
+	private static object ParseBoolean(string value) => value switch
+	{
+		"true" => true,
+		"false" => false,
+		_ => null,
+	};
 
 	/// <summary>
 	/// Allows you to set the value of a current custom property or create your own custom property.  

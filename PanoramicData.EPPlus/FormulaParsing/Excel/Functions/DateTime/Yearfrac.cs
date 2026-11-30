@@ -30,24 +30,25 @@ public class Yearfrac : ExcelFunction
 		var basis = GetBasis(functionArguments);
 
 		var func = context.Configuration.FunctionRepository.GetFunction("days360");
-		switch (basis)
-		{
-			case 0:
-				return CreateResult(CalculateUsDays360Fraction(func, functionArguments, context, date1, date2), DataType.Decimal);
-			case 1:
-				return CreateResult(System.Math.Abs((date2 - date1).TotalDays / CalculateAcutalYear(date1, date2)), DataType.Decimal);
-			case 2:
-				return CreateResult(System.Math.Abs((date2 - date1).TotalDays / 360d), DataType.Decimal);
-			case 3:
-				return CreateResult(System.Math.Abs((date2 - date1).TotalDays / 365d), DataType.Decimal);
-			case 4:
-				var args = functionArguments.ToList();
-				args.Add(new FunctionArgument(true));
-				double? result = System.Math.Abs(func.Execute(args, context).ResultNumeric / 360d);
-				return CreateResult(result.Value, DataType.Decimal);
-			default:
-				return null;
-		}
+		var fraction = CalculateFraction(basis, func, functionArguments, context, date1, date2);
+		return fraction.HasValue ? CreateResult(fraction.Value, DataType.Decimal) : null;
+	}
+
+	private static double? CalculateFraction(int basis, ExcelFunction days360, FunctionArgument[] functionArguments, ParsingContext context, System.DateTime date1, System.DateTime date2) => basis switch
+	{
+		0 => CalculateUsDays360Fraction(days360, functionArguments, context, date1, date2),
+		1 => System.Math.Abs((date2 - date1).TotalDays / CalculateAcutalYear(date1, date2)),
+		2 => System.Math.Abs((date2 - date1).TotalDays / 360d),
+		3 => System.Math.Abs((date2 - date1).TotalDays / 365d),
+		4 => CalculateEuropeanDays360Fraction(days360, functionArguments, context),
+		_ => null,
+	};
+
+	private static double CalculateEuropeanDays360Fraction(ExcelFunction days360, FunctionArgument[] functionArguments, ParsingContext context)
+	{
+		var args = functionArguments.ToList();
+		args.Add(new FunctionArgument(true));
+		return System.Math.Abs(days360.Execute(args, context).ResultNumeric / 360d);
 	}
 
 	private int GetBasis(FunctionArgument[] functionArguments)
