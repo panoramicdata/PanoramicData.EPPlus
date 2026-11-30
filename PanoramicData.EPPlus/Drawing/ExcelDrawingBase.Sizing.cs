@@ -84,8 +84,6 @@ public partial class ExcelDrawing
 	}
 	internal int GetPixelHeight()
 	{
-		var ws = _drawings.Worksheet;
-
 		var pix = -(From.RowOff / EMU_PER_PIXEL);
 		for (var row = From.Row + 1; row <= To.Row; row++)
 		{
