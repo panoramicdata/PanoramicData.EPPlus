@@ -4,74 +4,84 @@
 	{
 		lock (_columnIndex)
 		{
-
 			if (columns > 0)
 			{
-				var col = GetPosition(fromCol);
-				if (col < 0)
-				{
-					col = ~col;
-				}
-
-				for (var c = col; c < ColumnCount; c++)
-				{
-					_columnIndex[c].Index += (short)columns;
-				}
+				ShiftColumnsRight(fromCol, columns);
 			}
 			else
 			{
-				var page = fromRow >> pageBits;
-				for (var c = 0; c < ColumnCount; c++)
-				{
-					var column = _columnIndex[c];
-					var pagePos = column.GetPosition(fromRow);
-					if (pagePos >= 0)
-					{
-						if (IsWithinPage(fromRow, column, pagePos)) //The row is inside the page
-						{
-							var offset = fromRow - column._pages[pagePos].IndexOffset;
-							var rowPos = column._pages[pagePos].GetPosition(offset);
-							if (rowPos < 0)
-							{
-								rowPos = ~rowPos;
-							}
-
-							UpdateIndexOffset(column, pagePos, rowPos, fromRow, rows);
-						}
-						else if (pagePos > 0 && IsWithinPage(fromRow, column, pagePos - 1)) //The row is inside the previous page
-						{
-							var offset = fromRow - ((page - 1) << pageBits);
-							var rowPos = column._pages[pagePos - 1].GetPosition(offset);
-							if (rowPos > 0 && pagePos > 0)
-							{
-								UpdateIndexOffset(column, pagePos - 1, rowPos, fromRow, rows);
-							}
-						}
-						else if (column.PageCount >= pagePos + 1)
-						{
-							var offset = fromRow - column._pages[pagePos].IndexOffset;
-							var rowPos = column._pages[pagePos].GetPosition(offset);
-							if (rowPos < 0)
-							{
-								rowPos = ~rowPos;
-							}
-
-							if (column._pages[pagePos].RowCount > rowPos)
-							{
-								UpdateIndexOffset(column, pagePos, rowPos, fromRow, rows);
-							}
-							else
-							{
-								UpdateIndexOffset(column, pagePos + 1, 0, fromRow, rows);
-							}
-						}
-					}
-					else
-					{
-						UpdateIndexOffset(column, ~pagePos, 0, fromRow, rows);
-					}
-				}
+				InsertRows(fromRow, rows);
 			}
+		}
+	}
+
+	private void ShiftColumnsRight(int fromCol, int columns)
+	{
+		var col = ToInsertionPoint(GetPosition(fromCol));
+		for (var c = col; c < ColumnCount; c++)
+		{
+			_columnIndex[c].Index += (short)columns;
+		}
+	}
+
+	private void InsertRows(int fromRow, int rows)
+	{
+		var page = fromRow >> pageBits;
+		for (var c = 0; c < ColumnCount; c++)
+		{
+			InsertRowsInColumn(_columnIndex[c], fromRow, rows, page);
+		}
+	}
+
+	private void InsertRowsInColumn(ColumnIndex column, int fromRow, int rows, int page)
+	{
+		var pagePos = column.GetPosition(fromRow);
+		if (pagePos < 0)
+		{
+			UpdateIndexOffset(column, ~pagePos, 0, fromRow, rows);
+		}
+		else if (IsWithinPage(fromRow, column, pagePos)) //The row is inside the page
+		{
+			InsertInsidePage(column, pagePos, fromRow, rows);
+		}
+		else if (pagePos > 0 && IsWithinPage(fromRow, column, pagePos - 1)) //The row is inside the previous page
+		{
+			InsertInPreviousPage(column, pagePos, fromRow, rows, page);
+		}
+		else if (column.PageCount >= pagePos + 1)
+		{
+			InsertBeforePage(column, pagePos, fromRow, rows);
+		}
+	}
+
+	private void InsertInsidePage(ColumnIndex column, int pagePos, int fromRow, int rows)
+	{
+		var offset = fromRow - column._pages[pagePos].IndexOffset;
+		var rowPos = ToInsertionPoint(column._pages[pagePos].GetPosition(offset));
+		UpdateIndexOffset(column, pagePos, rowPos, fromRow, rows);
+	}
+
+	private void InsertInPreviousPage(ColumnIndex column, int pagePos, int fromRow, int rows, int page)
+	{
+		var offset = fromRow - ((page - 1) << pageBits);
+		var rowPos = column._pages[pagePos - 1].GetPosition(offset);
+		if (rowPos > 0 && pagePos > 0)
+		{
+			UpdateIndexOffset(column, pagePos - 1, rowPos, fromRow, rows);
+		}
+	}
+
+	private void InsertBeforePage(ColumnIndex column, int pagePos, int fromRow, int rows)
+	{
+		var offset = fromRow - column._pages[pagePos].IndexOffset;
+		var rowPos = ToInsertionPoint(column._pages[pagePos].GetPosition(offset));
+		if (column._pages[pagePos].RowCount > rowPos)
+		{
+			UpdateIndexOffset(column, pagePos, rowPos, fromRow, rows);
+		}
+		else
+		{
+			UpdateIndexOffset(column, pagePos + 1, 0, fromRow, rows);
 		}
 	}
 

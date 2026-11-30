@@ -7,85 +7,102 @@
 			return;    //A page after last cell.
 		}
 
-		var page = column._pages[pagePos];
 		if (rows > PageSize)
 		{
-			var addPages = (short)(rows >> pageBits);
-			var offset = +(rows - (PageSize * addPages));
-			for (var p = pagePos + 1; p < column.PageCount; p++)
-			{
-				if (column._pages[p].Offset + offset > PageSize)
-				{
-					column._pages[p].Index += (short)(addPages + 1);
-					column._pages[p].Offset += offset - PageSize;
-				}
-				else
-				{
-					column._pages[p].Index += addPages;
-					column._pages[p].Offset += offset;
-				}
-			}
-
-			var size = page.RowCount - rowPos;
-			if (page.RowCount > rowPos)
-			{
-				if (column.PageCount - 1 == pagePos) //No page after, create a new one.
-				{
-					//Copy rows to next page.
-					var newPage = CellStoreColumns.CopyNew(page, rowPos, size);
-					newPage.Index = (short)((row + rows) >> pageBits);
-					newPage.Offset = row + rows - (newPage.Index * PageSize) - newPage.Rows[0].Index;
-					if (newPage.Offset > PageSize)
-					{
-						newPage.Index++;
-						newPage.Offset -= PageSize;
-					}
-
-					CellStoreColumns.AddPage(column, pagePos + 1, newPage);
-					page.RowCount = rowPos;
-				}
-				else
-				{
-					if (column._pages[pagePos + 1].RowCount + size > PageSizeMax) //Split Page
-					{
-						SplitPageInsert(column, pagePos, rowPos, rows, addPages);
-					}
-					else //Copy Page.
-					{
-						CellStoreColumns.CopyMergePage(page, rowPos, rows, size, column._pages[pagePos + 1]);
-					}
-				}
-			}
+			InsertLargeGap(column, pagePos, rowPos, row, rows);
 		}
 		else
 		{
-			//Add to Pages.
-			for (var r = rowPos; r < page.RowCount; r++)
+			InsertSmallGap(column, pagePos, rowPos, rows);
+		}
+	}
+
+	private void InsertLargeGap(ColumnIndex column, int pagePos, int rowPos, int row, int rows)
+	{
+		var page = column._pages[pagePos];
+		var addPages = (short)(rows >> pageBits);
+		ShiftFollowingPages(column, pagePos, addPages, rows - (PageSize * addPages));
+		if (page.RowCount > rowPos)
+		{
+			MoveTrailingRows(column, pagePos, rowPos, row, rows, addPages);
+		}
+	}
+
+	private static void ShiftFollowingPages(ColumnIndex column, int pagePos, short addPages, int offset)
+	{
+		for (var p = pagePos + 1; p < column.PageCount; p++)
+		{
+			if (column._pages[p].Offset + offset > PageSize)
 			{
-				page.Rows[r].Index += (short)rows;
+				column._pages[p].Index += (short)(addPages + 1);
+				column._pages[p].Offset += offset - PageSize;
+			}
+			else
+			{
+				column._pages[p].Index += addPages;
+				column._pages[p].Offset += offset;
+			}
+		}
+	}
+
+	private void MoveTrailingRows(ColumnIndex column, int pagePos, int rowPos, int row, int rows, short addPages)
+	{
+		var page = column._pages[pagePos];
+		var size = page.RowCount - rowPos;
+		if (column.PageCount - 1 == pagePos) //No page after, create a new one.
+		{
+			//Copy rows to next page.
+			var newPage = CellStoreColumns.CopyNew(page, rowPos, size);
+			newPage.Index = (short)((row + rows) >> pageBits);
+			newPage.Offset = row + rows - (newPage.Index * PageSize) - newPage.Rows[0].Index;
+			if (newPage.Offset > PageSize)
+			{
+				newPage.Index++;
+				newPage.Offset -= PageSize;
 			}
 
-			if (page.Offset + page.Rows[page.RowCount - 1].Index >= PageSizeMax)   //Can not be larger than the max size of the page.
-			{
-				CellStorePages.AdjustIndex(column, pagePos);
-				if (page.Offset + page.Rows[page.RowCount - 1].Index >= PageSizeMax)
-				{
-					pagePos = CellStorePages.SplitPage(column, pagePos);
-				}
-				//TODO: MoveRows to next page.
-			}
+			CellStoreColumns.AddPage(column, pagePos + 1, newPage);
+			page.RowCount = rowPos;
+		}
+		else if (column._pages[pagePos + 1].RowCount + size > PageSizeMax) //Split Page
+		{
+			SplitPageInsert(column, pagePos, rowPos, rows, addPages);
+		}
+		else //Copy Page.
+		{
+			CellStoreColumns.CopyMergePage(page, rowPos, rows, size, column._pages[pagePos + 1]);
+		}
+	}
 
-			for (var p = pagePos + 1; p < column.PageCount; p++)
+	private static void InsertSmallGap(ColumnIndex column, int pagePos, int rowPos, int rows)
+	{
+		//Add to Pages.
+		var page = column._pages[pagePos];
+		for (var r = rowPos; r < page.RowCount; r++)
+		{
+			page.Rows[r].Index += (short)rows;
+		}
+
+		if (page.Offset + page.Rows[page.RowCount - 1].Index >= PageSizeMax)   //Can not be larger than the max size of the page.
+		{
+			CellStorePages.AdjustIndex(column, pagePos);
+			if (page.Offset + page.Rows[page.RowCount - 1].Index >= PageSizeMax)
 			{
-				if (column._pages[p].Offset + rows < PageSize)
-				{
-					column._pages[p].Offset += rows;
-				}
-				else
-				{
-					column._pages[p].Index++;
-					column._pages[p].Offset = (column._pages[p].Offset + rows) % PageSize;
-				}
+				pagePos = CellStorePages.SplitPage(column, pagePos);
+			}
+			//TODO: MoveRows to next page.
+		}
+
+		for (var p = pagePos + 1; p < column.PageCount; p++)
+		{
+			if (column._pages[p].Offset + rows < PageSize)
+			{
+				column._pages[p].Offset += rows;
+			}
+			else
+			{
+				column._pages[p].Index++;
+				column._pages[p].Offset = (column._pages[p].Offset + rows) % PageSize;
 			}
 		}
 	}
