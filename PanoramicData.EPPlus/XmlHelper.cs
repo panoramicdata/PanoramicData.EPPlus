@@ -79,6 +79,30 @@ public abstract partial class XmlHelper
 	}
 
 	/// <summary>
+	/// Turns a value into an XPath 1.0 string literal, so a value taken from a document or from the caller
+	/// can sit inside a predicate without being able to change the query. XPath 1.0 has no escape sequence
+	/// for quotes: the value is wrapped in whichever quote it does not contain, and a value holding both
+	/// quotes is built with concat().
+	/// </summary>
+	/// <param name="value">The value to quote</param>
+	/// <returns>The XPath string literal, including its quotes</returns>
+	internal static string ToXPathLiteral(string? value)
+	{
+		value ??= "";
+		if (!value.Contains('\''))
+		{
+			return "'" + value + "'";
+		}
+
+		if (!value.Contains('"'))
+		{
+			return "\"" + value + "\"";
+		}
+
+		return "concat('" + string.Join("', \"'\", '", value.Split('\'')) + "')";
+	}
+
+	/// <summary>
 	/// Options to insert a node in the XmlDocument
 	/// </summary>
 	internal enum eNodeInsertOrder
