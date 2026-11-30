@@ -6,6 +6,7 @@ namespace OfficeOpenXml;
 
 public sealed partial class OfficeProperties
 {
+	private XmlDocument _xmlPropertiesCore;
 	/// <summary>
 	/// Provides access to the XML document that holds all the code 
 	/// document properties.

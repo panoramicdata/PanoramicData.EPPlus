@@ -277,6 +277,8 @@ public abstract partial class XmlHelper
 			case eNodeInsertOrder.Last:
 				node.AppendChild(subNode);
 				break;
+			default:
+				break;
 		}
 	}
 }

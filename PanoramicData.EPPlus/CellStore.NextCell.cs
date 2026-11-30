@@ -1,6 +1,6 @@
 ﻿using OfficeOpenXml;
 
-internal partial class CellStore<T>
+internal partial class CellStoreColumns
 {
 	internal bool NextCell(ref int row, ref int col) => NextCell(ref row, ref col, 0, 0, ExcelPackage.MaxRows, ExcelPackage.MaxColumns);
 	internal bool NextCell(ref int row, ref int col, int minRow, int minColPos, int maxRow, int maxColPos)

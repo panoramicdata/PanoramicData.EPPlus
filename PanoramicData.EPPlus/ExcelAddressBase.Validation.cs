@@ -25,11 +25,11 @@ public partial class ExcelAddressBase
 		{
 			return AddressType.Invalid;
 		}
-		else if (IsFormula(Address))
+		else if (ExcelAddressChecks.IsFormula(Address))
 		{
 			return AddressType.Formula;
 		}
-		else if (r1c1 && IsR1C1(Address))
+		else if (r1c1 && ExcelAddressR1C1.IsR1C1(Address))
 		{
 			return AddressType.R1C1;
 		}
@@ -41,7 +41,7 @@ public partial class ExcelAddressBase
 
 	private static AddressType GetAddressOrNameType(string Address)
 	{
-		if (TrySplitAddress(Address, out var wb, out _, out var intAddress))
+		if (ExcelAddressTrySplitter.TrySplitAddress(Address, out var wb, out _, out var intAddress))
 		{
 			if (intAddress.Contains('[')) //Table reference
 			{
@@ -52,7 +52,7 @@ public partial class ExcelAddressBase
 				intAddress = intAddress[..intAddress.IndexOf(',')];
 			}
 
-			return IsAddress(intAddress)
+			return ExcelAddressChecks.IsAddress(intAddress)
 				? GetAddressType(wb)
 				: GetNameType(wb);
 		}

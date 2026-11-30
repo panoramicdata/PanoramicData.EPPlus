@@ -31,7 +31,7 @@ public partial class ExcelWorksheet
 			throw new ArgumentOutOfRangeException("Can't insert. Columns will be shifted outside the boundries of the worksheet.");
 		}
 
-		lock (this)
+		lock (_structureLock)
 		{
 			_values.Insert(0, columnFrom, 0, columns);
 			_formulas.Insert(0, columnFrom, 0, columns);

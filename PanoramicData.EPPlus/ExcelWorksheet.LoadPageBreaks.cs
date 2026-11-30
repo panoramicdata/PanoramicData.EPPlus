@@ -30,14 +30,14 @@ public partial class ExcelWorksheet
 	}
 	private void LoadRowPageBreakes(XmlReader xr)
 	{
-		if (ReadUntil(xr, "rowBreaks", "colBreaks"))
+		if (WorksheetXmlBlocks.ReadUntil(xr, "rowBreaks", "colBreaks"))
 		{
 			ReadPageBreaks(xr, id => Row(id).PageBreak = true);
 		}
 	}
 	private void LoadColPageBreakes(XmlReader xr)
 	{
-		if (ReadUntil(xr, "colBreaks"))
+		if (WorksheetXmlBlocks.ReadUntil(xr, "colBreaks"))
 		{
 			ReadPageBreaks(xr, id => Column(id).PageBreak = true);
 		}

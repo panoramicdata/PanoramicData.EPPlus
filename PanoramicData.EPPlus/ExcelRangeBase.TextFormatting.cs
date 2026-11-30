@@ -51,13 +51,13 @@ public partial class ExcelRangeBase
 		else if (v is DateTime time)
 		{
 			return nf.DataType == ExcelNumberFormatXml.eFormatType.DateTime
-				? GetDateText(time, format, nf)
+				? ExcelDateTextFormatter.GetDateText(time, format, nf)
 				: FormatNumber(time.ToOADate(), nf, format);
 		}
 		else if (v is TimeSpan span)
 		{
 			return nf.DataType == ExcelNumberFormatXml.eFormatType.DateTime
-				? GetDateText(new DateTime(span.Ticks), format, nf)
+				? ExcelDateTextFormatter.GetDateText(new DateTime(span.Ticks), format, nf)
 				: FormatNumber(new DateTime(0).Add(span).ToOADate(), nf, format);
 		}
 		else
@@ -87,7 +87,7 @@ public partial class ExcelRangeBase
 		else if (nf.DataType == ExcelNumberFormatXml.eFormatType.DateTime)
 		{
 			var date = DateTime.FromOADate(d);
-			return GetDateText(date, format, nf);
+			return ExcelDateTextFormatter.GetDateText(date, format, nf);
 		}
 
 		return v.ToString();

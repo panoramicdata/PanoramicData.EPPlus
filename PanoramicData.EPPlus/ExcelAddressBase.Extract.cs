@@ -2,6 +2,7 @@
 
 public partial class ExcelAddressBase
 {
+	private string _firstAddress;
 	private void ExtractAddress(string fullAddress)
 	{
 		string first = "", second = "";

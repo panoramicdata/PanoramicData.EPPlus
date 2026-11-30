@@ -1,4 +1,4 @@
-internal partial class CellStore<T>
+internal partial class CellStoreColumns
 {
 	private bool FindRowInColumnsForward(int row, int c, int endColPos, ref int colPos, ref int minRow, ref int minCol)
 	{

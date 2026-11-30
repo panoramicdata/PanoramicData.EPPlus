@@ -413,5 +413,11 @@ internal partial class CompoundDocumentFile : IDisposable
 		}
 	}
 	#endregion
+
+	public void Dispose()
+	{
+		_miniSectors = null;
+		_sectors = null;
+	}
 }
 

@@ -21,7 +21,7 @@ public partial class ExcelWorksheet
 
 		FixSharedFormulas(); //Fixes Issue #32
 
-		_columnStyles = [];
+		BeginColumnStyleMemo();
 		var cse = new CellsStoreEnumerator<ExcelCoreValue>(_values, 1, 0, ExcelPackage.MaxRows, ExcelPackage.MaxColumns);
 		while (cse.Next())
 		{
@@ -43,7 +43,7 @@ public partial class ExcelWorksheet
 			}
 		}
 
-		_columnStyles = null;
+		EndColumnStyleMemo();
 
 		if (row != -1)
 		{
@@ -74,7 +74,7 @@ public partial class ExcelWorksheet
 		}
 		else if (formula != null && formula.ToString() != "")
 		{
-			cache.AppendFormat("<c r=\"{0}\" s=\"{1}\"{2}>", cse.CellAddress, styleID < 0 ? 0 : styleID, GetCellType(v, true));
+			cache.AppendFormat("<c r=\"{0}\" s=\"{1}\"{2}>", cse.CellAddress, styleID < 0 ? 0 : styleID, WorksheetCellTypes.GetCellType(v, true));
 			cache.AppendFormat("<f>{0}</f>{1}</c>", ConvertUtil.ExcelEscapeString(formula.ToString()), GetFormulaValue(v));
 		}
 		else

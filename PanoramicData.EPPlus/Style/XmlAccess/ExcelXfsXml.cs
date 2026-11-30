@@ -496,6 +496,8 @@ public sealed class ExcelXfs : StyleXmlHelper
 				}
 
 				break;
+			default:
+				break;
 		}
 
 		var id = xfsCol.FindIndexByID(newXfs.Id);

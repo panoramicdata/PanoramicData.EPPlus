@@ -2,9 +2,9 @@
 
 namespace OfficeOpenXml;
 
-public partial class ExcelAddressBase
+internal static class ExcelAddressChecks
 {
-	private static bool IsAddress(string intAddress)
+	internal static bool IsAddress(string intAddress)
 	{
 		if (string.IsNullOrEmpty(intAddress))
 		{
@@ -14,14 +14,14 @@ public partial class ExcelAddressBase
 		var cells = intAddress.Split(':');
 		int toRow, toCol;
 
-		if (!GetRowCol(cells[0], out var fromRow, out var fromCol, false))
+		if (!ExcelCellBase.GetRowCol(cells[0], out var fromRow, out var fromCol, false))
 		{
 			return false;
 		}
 
 		if (cells.Length > 1)
 		{
-			if (!GetRowCol(cells[1], out toRow, out toCol, false))
+			if (!ExcelCellBase.GetRowCol(cells[1], out toRow, out toCol, false))
 			{
 				return false;
 			}
@@ -45,7 +45,7 @@ public partial class ExcelAddressBase
 
 	private static readonly HashSet<char> _formulaCharacters = new(['(', ')', '+', '-', '*', '/', '=', '^', '&', '%', '\"']);
 
-	private static bool IsFormula(string address)
+	internal static bool IsFormula(string address)
 	{
 		var isText = false;
 		for (var i = 0; i < address.Length; i++)

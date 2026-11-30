@@ -428,7 +428,7 @@ public abstract class ExcelConditionalFormattingRule
 			var aboveAverageValue = string.Empty;
 
 			// Only the types that needs the @AboveAverage
-			if (_type is eExcelConditionalFormattingRuleType.BelowAverage or eExcelConditionalFormattingRuleType.BelowOrEqualAverage or eExcelConditionalFormattingRuleType.BelowStdDev)
+			if (value == false || _type is eExcelConditionalFormattingRuleType.BelowAverage or eExcelConditionalFormattingRuleType.BelowOrEqualAverage or eExcelConditionalFormattingRuleType.BelowStdDev)
 			{
 				aboveAverageValue = "0";
 			}
@@ -489,7 +489,7 @@ public abstract class ExcelConditionalFormattingRule
 			var bottomValue = string.Empty;
 
 			// Only the types that needs the @Bottom
-			if (_type is eExcelConditionalFormattingRuleType.Bottom or eExcelConditionalFormattingRuleType.BottomPercent)
+			if (value != false && _type is eExcelConditionalFormattingRuleType.Bottom or eExcelConditionalFormattingRuleType.BottomPercent)
 			{
 				bottomValue = "1";
 			}
@@ -519,7 +519,7 @@ public abstract class ExcelConditionalFormattingRule
 			var percentValue = string.Empty;
 
 			// Only the types that needs the @Bottom
-			if (_type is eExcelConditionalFormattingRuleType.BottomPercent or eExcelConditionalFormattingRuleType.TopPercent)
+			if (value != false && _type is eExcelConditionalFormattingRuleType.BottomPercent or eExcelConditionalFormattingRuleType.TopPercent)
 			{
 				percentValue = "1";
 			}

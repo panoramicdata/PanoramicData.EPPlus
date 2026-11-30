@@ -2,9 +2,9 @@
 
 namespace OfficeOpenXml;
 
-public partial class ExcelAddressBase
+internal static class ExcelAddressTrySplitter
 {
-	private static bool TrySplitAddress(string Address, out string wb, out string ws, out string intAddress)
+	internal static bool TrySplitAddress(string Address, out string wb, out string ws, out string intAddress)
 	{
 		wb = "";
 		ws = "";

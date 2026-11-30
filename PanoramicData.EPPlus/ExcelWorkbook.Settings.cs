@@ -7,6 +7,7 @@ namespace OfficeOpenXml;
 
 public sealed partial class ExcelWorkbook
 {
+	private XmlDocument _workbookXml;
 	/// <summary>
 	/// A reference to the VBA project.
 	/// Null if no project exists.

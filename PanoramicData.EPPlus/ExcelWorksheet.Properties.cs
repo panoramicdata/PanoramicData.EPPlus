@@ -2,6 +2,7 @@
 
 public partial class ExcelWorksheet
 {
+	private string _name;
 	/// <summary>
 	/// Address for autofilter
 	/// <seealso cref="ExcelRangeBase.AutoFilter" />        

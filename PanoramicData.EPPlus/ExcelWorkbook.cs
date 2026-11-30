@@ -141,8 +141,6 @@ public sealed partial class ExcelWorkbook : XmlHelper, IDisposable
 	/// Provides access to named ranges
 	/// </summary>
 	public ExcelNamedRangeCollection Names => _names;
-	decimal _standardFontWidth = decimal.MinValue;
-	string _fontID = "";
 	internal FormulaParser FormulaParser
 	{
 		get
@@ -210,7 +208,6 @@ public sealed partial class ExcelWorkbook : XmlHelper, IDisposable
 	/// </summary>
 	internal Packaging.ZipPackagePart Part => (_package.Package.GetPart(WorkbookUri));
 
-	private XmlDocument _workbookXml;
 	/// <summary>
 	/// Provides access to the XML data representing the workbook in the package.
 	/// </summary>

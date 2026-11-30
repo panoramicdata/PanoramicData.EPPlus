@@ -3,9 +3,9 @@ using System.Globalization;
 
 namespace OfficeOpenXml;
 
-public partial class ExcelRangeBase
+internal static class ExcelDateTextFormatter
 {
-	private static string GetDateText(DateTime d, string format, ExcelNumberFormatXml.ExcelFormatTranslator nf)
+	internal static string GetDateText(DateTime d, string format, ExcelNumberFormatXml.ExcelFormatTranslator nf)
 	{
 		if (nf.SpecialDateFormat == ExcelNumberFormatXml.ExcelFormatTranslator.eSystemDateFormat.SystemLongDate)
 		{

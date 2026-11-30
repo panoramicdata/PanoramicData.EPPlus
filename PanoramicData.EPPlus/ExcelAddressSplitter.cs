@@ -1,6 +1,6 @@
 ﻿namespace OfficeOpenXml;
 
-public partial class ExcelAddressBase
+internal static class ExcelAddressSplitter
 {
 	internal static String GetWorkbookPart(string address)
 	{

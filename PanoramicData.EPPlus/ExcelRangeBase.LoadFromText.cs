@@ -46,7 +46,7 @@ public partial class ExcelRangeBase
 
 			if (lineNo > Format.SkipLinesBeginning && lineNo <= lines.Length - Format.SkipLinesEnd)
 			{
-				col = ParseTextLine(line, Format, items);
+				col = RangeTextLineParser.ParseTextLine(line, Format, items);
 				maxCol = Math.Max(maxCol, col);
 
 				row++;
@@ -79,7 +79,7 @@ public partial class ExcelRangeBase
 		}
 		else
 		{
-			return GetLines(Text, Format);
+			return RangeTextLineSplitter.GetLines(Text, Format);
 		}
 	}
 	/// <summary>

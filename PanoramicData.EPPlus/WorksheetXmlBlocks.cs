@@ -5,7 +5,7 @@ using System.Xml;
 
 namespace OfficeOpenXml;
 
-public partial class ExcelWorksheet
+internal static class WorksheetXmlBlocks
 {
 	const int BLOCKSIZE = 8192;
 	/// <summary>
@@ -19,7 +19,7 @@ public partial class ExcelWorksheet
 	/// <param name="end">End position, where &lt;/sheetData&gt; or &lt;sheetData/&gt; is found</param>
 	/// <param name="encoding">Encoding</param>
 	/// <returns>The worksheet xml, with an empty sheetdata. (Sheetdata is in memory in the worksheet)</returns>
-	private static string GetWorkSheetXml(Stream stream, long start, long end, out Encoding encoding)
+	internal static string GetWorkSheetXml(Stream stream, long start, long end, out Encoding encoding)
 	{
 		StreamReader sr = new(stream);
 		var length = 0;
@@ -94,7 +94,7 @@ public partial class ExcelWorksheet
 		}
 	}
 
-	private static void GetBlockPos(string xml, string tag, ref int start, ref int end)
+	internal static void GetBlockPos(string xml, string tag, ref int start, ref int end)
 	{
 		Match startmMatch, endMatch;
 		startmMatch = Regex.Match(xml[start..], string.Format("(<[^>]*{0}[^>]*>)", tag));
@@ -122,7 +122,7 @@ public partial class ExcelWorksheet
 
 		start = startPos;
 	}
-	private static bool ReadUntil(XmlReader xr, params string[] tagName)
+	internal static bool ReadUntil(XmlReader xr, params string[] tagName)
 	{
 		if (xr.EOF)
 		{

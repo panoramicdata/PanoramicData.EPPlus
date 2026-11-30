@@ -5,9 +5,9 @@ using System.Xml;
 
 namespace OfficeOpenXml;
 
-public partial class ExcelWorksheet
+internal static class WorksheetPivotFieldNames
 {
-	private static void SetPivotCacheFieldNames(ExcelPivotTable pt, XmlNodeList fields, ExcelTable t)
+	internal static void SetPivotCacheFieldNames(ExcelPivotTable pt, XmlNodeList fields, ExcelTable t)
 	{
 		var ix = 0;
 		var flds = new HashSet<string>();
@@ -36,7 +36,7 @@ public partial class ExcelWorksheet
 		}
 	}
 
-	private static void SetPivotDataFieldNames(ExcelPivotTable pt)
+	internal static void SetPivotDataFieldNames(ExcelPivotTable pt)
 	{
 		foreach (var df in pt.DataFields)
 		{

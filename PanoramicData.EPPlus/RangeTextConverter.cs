@@ -2,9 +2,9 @@
 
 namespace OfficeOpenXml;
 
-public partial class ExcelRangeBase
+internal static class RangeTextConverter
 {
-	private static object ConvertData(ExcelTextFormat Format, string v, int col, bool isText)
+	internal static object ConvertData(ExcelTextFormat Format, string v, int col, bool isText)
 	{
 		if (isText && (Format.DataTypes == null || Format.DataTypes.Length < col))
 		{

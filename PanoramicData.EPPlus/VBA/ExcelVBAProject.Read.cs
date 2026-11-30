@@ -92,7 +92,7 @@ public partial class ExcelVbaProject
 		switch (split[0])
 		{
 			case "Document":
-				var mn = split[1][..split[1].IndexOf("/&H")];
+				var mn = split[1][..split[1].IndexOf("/&H", StringComparison.Ordinal)];
 				Modules[mn].Type = eModuleType.Document;
 				return true;
 			case "Package":

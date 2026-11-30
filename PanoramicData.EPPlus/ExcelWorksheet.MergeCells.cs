@@ -10,7 +10,7 @@ public partial class ExcelWorksheet
 	/// <param name="xr"></param>
 	private void LoadMergeCells(XmlReader xr)
 	{
-		if (ReadUntil(xr, "mergeCells", "hyperlinks", "rowBreaks", "colBreaks") && !xr.EOF)
+		if (WorksheetXmlBlocks.ReadUntil(xr, "mergeCells", "hyperlinks", "rowBreaks", "colBreaks") && !xr.EOF)
 		{
 			while (xr.Read())
 			{

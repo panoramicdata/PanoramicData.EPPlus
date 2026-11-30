@@ -14,10 +14,17 @@ public partial class ExcelRangeBase
 	}
 	private class Comp : IComparer<SortItem<ExcelCoreValue>>
 	{
-		public int[] columns;
-		public bool[] descending;
+		public readonly int[] columns;
+		public readonly bool[] descending;
 		public CultureInfo cultureInfo = CultureInfo.CurrentCulture;
 		public CompareOptions compareOptions = CompareOptions.None;
+
+		public Comp(int[] columns, bool[] descending)
+		{
+			this.columns = columns;
+			this.descending = descending;
+		}
+
 		public int Compare(SortItem<ExcelCoreValue> x, SortItem<ExcelCoreValue> y)
 		{
 			for (var i = 0; i < columns.Length; i++)

@@ -35,25 +35,9 @@ using System.Diagnostics.CodeAnalysis;
 /// This is the store for all Rows, Columns and Cells.
 /// It is a Dictionary implementation that allows you to change the Key (the RowID, ColumnID or CellID )
 /// </summary>
-internal partial class CellStore<T> : IDisposable// : IEnumerable<ulong>, IEnumerator<ulong>
+internal partial class CellStore<T> : CellStoreColumns, IDisposable// : IEnumerable<ulong>, IEnumerator<ulong>
 {
-	/**** Size constants ****/
-	internal const int pageBits = 10;   //13bits=8192  Note: Maximum is 13 bits since short is used (PageMax=16K)
-	internal const int PageSize = 1 << pageBits;
-	internal const int PageSizeMin = 1 << 10;
-	internal const int PageSizeMax = PageSize << 1; //Double page size
-	internal const int ColSizeMin = 32;
-	internal const int PagesPerColumnMin = 32;
-
 	List<T>? _values = [];
-	internal ColumnIndex[]? _columnIndex;
-	internal IndexBase _searchIx = new();
-	internal IndexItem _searchItem = new();
-	internal int ColumnCount;
-	public CellStore()
-	{
-		_columnIndex = new ColumnIndex[ColSizeMin];
-	}
 	~CellStore()
 	{
 		if (_values != null)
@@ -63,19 +47,6 @@ internal partial class CellStore<T> : IDisposable// : IEnumerable<ulong>, IEnume
 		}
 
 		_columnIndex = null;
-	}
-	[SuppressMessage("Code Smell", "S2330:Array covariance should not be used", Justification = "BinarySearch only reads the array, so the covariant view as IndexBase[] cannot cause an ArrayTypeMismatchException.")]
-	internal int GetPosition(int Column)
-	{
-		if (Column < ColumnCount && _columnIndex[Column].Index == Column)      //Check if th column is lesser than
-		{
-			return Column;
-		}
-		else
-		{
-			_searchIx.Index = (short)Column;
-			return Array.BinarySearch(_columnIndex, 0, ColumnCount, _searchIx);
-		}
 	}
 	internal CellStore<T> Clone()
 	{
@@ -173,7 +144,6 @@ internal partial class CellStore<T> : IDisposable// : IEnumerable<ulong>, IEnume
 			return false;
 		}
 	}
-	int _colPos = -1, _row;
 	public ulong Current => ((ulong)_row << 32) | (ulong)(long)(_columnIndex[_colPos].Index);
 
 	public void Dispose()
@@ -192,10 +162,5 @@ internal partial class CellStore<T> : IDisposable// : IEnumerable<ulong>, IEnume
 	}
 
 	public bool MoveNext() => GetNextCell(ref _row, ref _colPos, 0, ExcelPackage.MaxRows, ExcelPackage.MaxColumns);
-	public void Reset()
-	{
-		_colPos = -1;
-		_row = 0;
-	}
 
 }

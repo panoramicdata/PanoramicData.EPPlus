@@ -1,4 +1,4 @@
-﻿internal partial class CellStore<T>
+﻿internal partial class CellStoreColumns
 {
 	private void UpdateIndexOffset(ColumnIndex column, int pagePos, int rowPos, int row, int rows)
 	{
@@ -32,7 +32,7 @@
 				if (column.PageCount - 1 == pagePos) //No page after, create a new one.
 				{
 					//Copy rows to next page.
-					var newPage = CellStore<T>.CopyNew(page, rowPos, size);
+					var newPage = CellStoreColumns.CopyNew(page, rowPos, size);
 					newPage.Index = (short)((row + rows) >> pageBits);
 					newPage.Offset = row + rows - (newPage.Index * PageSize) - newPage.Rows[0].Index;
 					if (newPage.Offset > PageSize)
@@ -41,7 +41,7 @@
 						newPage.Offset -= PageSize;
 					}
 
-					CellStore<T>.AddPage(column, pagePos + 1, newPage);
+					CellStoreColumns.AddPage(column, pagePos + 1, newPage);
 					page.RowCount = rowPos;
 				}
 				else
@@ -52,7 +52,7 @@
 					}
 					else //Copy Page.
 					{
-						CellStore<T>.CopyMergePage(page, rowPos, rows, size, column._pages[pagePos + 1]);
+						CellStoreColumns.CopyMergePage(page, rowPos, rows, size, column._pages[pagePos + 1]);
 					}
 				}
 			}
@@ -67,10 +67,10 @@
 
 			if (page.Offset + page.Rows[page.RowCount - 1].Index >= PageSizeMax)   //Can not be larger than the max size of the page.
 			{
-				CellStore<T>.AdjustIndex(column, pagePos);
+				CellStoreColumns.AdjustIndex(column, pagePos);
 				if (page.Offset + page.Rows[page.RowCount - 1].Index >= PageSizeMax)
 				{
-					pagePos = CellStore<T>.SplitPage(column, pagePos);
+					pagePos = CellStoreColumns.SplitPage(column, pagePos);
 				}
 				//TODO: MoveRows to next page.
 			}
@@ -89,9 +89,9 @@
 			}
 		}
 	}
-	private static void AddPage(ColumnIndex column, int pos, short index)
+	internal static void AddPage(ColumnIndex column, int pos, short index)
 	{
-		CellStore<T>.AddPage(column, pos);
+		CellStoreColumns.AddPage(column, pos);
 		column._pages[pos] = new PageIndex { Index = index };
 		if (pos > 0)
 		{
@@ -108,9 +108,9 @@
 	/// <param name="column">The column</param>
 	/// <param name="pos">Position</param>
 	/// <param name="page">The new page object to add</param>
-	private static void AddPage(ColumnIndex column, int pos, PageIndex page)
+	internal static void AddPage(ColumnIndex column, int pos, PageIndex page)
 	{
-		CellStore<T>.AddPage(column, pos);
+		CellStoreColumns.AddPage(column, pos);
 		column._pages[pos] = page;
 	}
 	/// <summary>
@@ -118,7 +118,7 @@
 	/// </summary>
 	/// <param name="column">The column</param>
 	/// <param name="pos">Position</param>
-	private static void AddPage(ColumnIndex column, int pos)
+	internal static void AddPage(ColumnIndex column, int pos)
 	{
 		if (column.PageCount == column._pages.Length)
 		{
@@ -134,7 +134,7 @@
 
 		column.PageCount++;
 	}
-	private void AddColumn(int pos, int Column)
+	internal void AddColumn(int pos, int Column)
 	{
 		if (ColumnCount == _columnIndex.Length)
 		{

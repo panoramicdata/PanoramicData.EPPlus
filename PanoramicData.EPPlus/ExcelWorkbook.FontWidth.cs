@@ -5,6 +5,8 @@ namespace OfficeOpenXml;
 
 public sealed partial class ExcelWorkbook
 {
+	private decimal _standardFontWidth = decimal.MinValue;
+	private string _fontID = "";
 	/// <summary>
 	/// Max font width for the workbook
 	/// <remarks>Taken from a built-in table of font metrics. For a font that is not in the table, set this value manually.</remarks>

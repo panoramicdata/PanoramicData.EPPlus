@@ -104,7 +104,7 @@ public class RangeAddressFactory
 			};
 		}
 
-		var rangeAddress = new RangeAddress()
+		var rangeAddress = new RangeAddress
 		{
 			Address = adr.Address,
 			Worksheet = adr.WorkSheet ?? "",
