@@ -83,7 +83,18 @@ public partial class ExcelChart
 		? CreateTopChart(chartNode, drawings, node, uriChart, part, chartXml)
 		: CreateSubChart(chartNode, topChart);
 
-	private static ExcelChart CreateTopChart(XmlElement chartNode, ExcelDrawings drawings, XmlNode node, Uri uriChart, Packaging.ZipPackagePart part, XmlDocument chartXml) => chartNode.LocalName switch
+	private static ExcelChart CreateTopChart(XmlElement chartNode, ExcelDrawings drawings, XmlNode node, Uri uriChart, Packaging.ZipPackagePart part, XmlDocument chartXml)
+	{
+		var chart = CreateTopChartInstance(chartNode, drawings, node, uriChart, part, chartXml);
+
+		// Work out the chart type now, while the loaded XML is still as it was read.
+		chart?.ResolveChartType();
+		return chart;
+	}
+
+	private void ResolveChartType() => _ = ChartType;
+
+	private static ExcelChart CreateTopChartInstance(XmlElement chartNode, ExcelDrawings drawings, XmlNode node, Uri uriChart, Packaging.ZipPackagePart part, XmlDocument chartXml) => chartNode.LocalName switch
 	{
 		"area3DChart" or "areaChart" or "stockChart" => new ExcelChart(drawings, node, uriChart, part, chartXml, chartNode),
 		"surface3DChart" or "surfaceChart" => new ExcelSurfaceChart(drawings, node, uriChart, part, chartXml, chartNode),
