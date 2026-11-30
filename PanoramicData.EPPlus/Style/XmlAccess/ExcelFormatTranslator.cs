@@ -338,21 +338,30 @@ internal partial class ExcelFormatTranslator
 				_lstDec.Add(_sb.Length - 1);
 			}
 		}
-		else if (clc == 'h')
-		{
-			_sb.Append(_containsAmPm ? 'h' : 'H');
-			_useMinute = true;
-		}
-		else if (clc == 'm')
-		{
-			_sb.Append(_useMinute ? 'm' : 'M');
-		}
 		else
 		{
-			return false;
+			return TryAppendTimeToken(clc);
 		}
 
 		return true;
+	}
+
+	private bool TryAppendTimeToken(char clc)
+	{
+		if (clc == 'h')
+		{
+			_sb.Append(_containsAmPm ? 'h' : 'H');
+			_useMinute = true;
+			return true;
+		}
+
+		if (clc == 'm')
+		{
+			_sb.Append(_useMinute ? 'm' : 'M');
+			return true;
+		}
+
+		return false;
 	}
 
 	private int AppendOtherToken(string excelFormat, int pos, char c)
