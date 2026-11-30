@@ -110,7 +110,7 @@ public partial class ExcelWorksheets
 		else
 		{
 			XmlAttribute relAtt;
-			relAtt = added.WorksheetXml.SelectSingleNode(string.Format("//d:tableParts/d:tablePart/@r:id[.='{0}']", tbl.RelationshipID), tbl.NameSpaceManager) as XmlAttribute;
+			relAtt = added.WorksheetXml.SelectSingleNode("//d:tableParts/d:tablePart/@r:id[.=" + ToXPathLiteral(tbl.RelationshipID) + "]", tbl.NameSpaceManager) as XmlAttribute;
 			relAtt.Value = rel.Id;
 		}
 	}

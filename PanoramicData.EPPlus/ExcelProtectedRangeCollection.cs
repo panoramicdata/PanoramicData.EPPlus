@@ -60,7 +60,7 @@ public class ExcelProtectedRangeCollection : XmlHelper, IEnumerable<ExcelProtect
 
 	public bool Remove(ExcelProtectedRange item)
 	{
-		DeleteAllNode("d:protectedRanges/d:protectedRange[@name='" + item.Name + "' and @sqref='" + item.Address.Address + "']");
+		DeleteAllNode("d:protectedRanges/d:protectedRange[@name=" + ToXPathLiteral(item.Name) + " and @sqref=" + ToXPathLiteral(item.Address.Address) + "]");
 		if (_baseList.Count == 0)
 		{
 			DeleteNode("d:protectedRanges");

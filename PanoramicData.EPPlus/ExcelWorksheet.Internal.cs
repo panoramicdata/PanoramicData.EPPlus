@@ -26,7 +26,7 @@ public partial class ExcelWorksheet
 	internal void SetHFLegacyDrawingRel(string relID) => SetXmlNodeString("d:legacyDrawingHF/@r:id", relID);
 	internal void RemoveLegacyDrawingRel(string relID)
 	{
-		var n = WorksheetXml.DocumentElement.SelectSingleNode(string.Format("d:legacyDrawing[@r:id=\"{0}\"]", relID), NameSpaceManager);
+		var n = WorksheetXml.DocumentElement.SelectSingleNode("d:legacyDrawing[@r:id=" + ToXPathLiteral(relID) + "]", NameSpaceManager);
 		n?.ParentNode.RemoveChild(n);
 	}
 

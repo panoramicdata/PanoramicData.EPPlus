@@ -222,7 +222,7 @@ public partial class ExcelChart : ExcelDrawing
 		foreach (XmlNode node in nl)
 		{
 			var id = node.Attributes["val"].Value;
-			var axNode = ChartXml.SelectNodes(rootPath + string.Format("/*/c:axId[@val=\"{0}\"]", id), NameSpaceManager);
+			var axNode = ChartXml.SelectNodes(rootPath + "/*/c:axId[@val=" + ToXPathLiteral(id) + "]", NameSpaceManager);
 			if (axNode != null && axNode.Count > 1)
 			{
 				foreach (XmlNode axn in axNode)
