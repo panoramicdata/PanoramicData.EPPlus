@@ -34,7 +34,7 @@ using System.IO;
 
 namespace SampleApp;
 
-class Sample_Main
+static class Sample_Main
 {
 	static void Main(string[] args)
 	{
@@ -80,100 +80,11 @@ class Sample_Main
 				Console.WriteLine();
 			}
 
-			//Sample 5
-			//Open sample 1 and add a pie chart.
-			Console.WriteLine("Running sample 5");
-			var output = Sample5.RunSample5();
-			Console.WriteLine("Sample 5 created:", output);
-			Console.WriteLine();
+			RunSamples5To7();
 
-			//Sample 6
-			//Creates an advanced report on a directory in the filesystem.
-			//Parameter 2 is the directory to report. Parameter 3 is how deep the scan will go. Parameter 4 Skips Icons if set to true (The icon handling is slow)
-			//This example demonstrates how to use outlines, tables,comments, shapes, pictures and charts.                
-			Console.WriteLine("Running sample 6");
-			output = Sample6.RunSample6(new DirectoryInfo(System.Reflection.Assembly.GetEntryAssembly().Location).Parent, 5, true);
-			Console.WriteLine("Sample 6 created:", output);
-			Console.WriteLine();
+			RunSamples8To14(connectionStr);
 
-			//Sample 7
-			//This sample shows the performance capabilities of the component and shows sheet protection.
-			//Load X(param 2) rows with five columns
-			Console.WriteLine("Running sample 7");
-			output = Sample7.RunSample7(65534);
-			Console.WriteLine("Sample 7 created:", output);
-			Console.WriteLine();
-
-			//Sample 8 - Linq
-			//Opens Sample 7 and perform some Linq queries
-			Console.WriteLine("Running sample 8-Linq");
-			LinqSample.RunLinqSample();
-			Console.WriteLine();
-
-			//Sample 9 Loads two csv files into tables and creates an area chart and a Column/Line chart on the data.
-			//This sample also shows how to use a secondary axis.
-			Console.WriteLine("Running sample 9");
-			output = Sample9.RunSample9();
-			Console.WriteLine("Sample 9 created: {0}", output);
-			Console.WriteLine();
-
-			//Sample 10 Swedish Quiz : Shows Encryption, workbook- and worksheet protection.
-			Console.WriteLine("Running sample 10");
-			Sample10.RunSample10();
-			Console.WriteLine("Sample 10 created: {0}", Utils.OutputDir.FullName);
-			Console.WriteLine();
-
-			//Sample 11 - Data validation
-			Console.WriteLine("Running sample 11");
-			output = Sample11.RunSample11();
-			Console.WriteLine("Sample 11 created {0}", output);
-			Console.WriteLine();
-
-			//Sample 12 - Pivottables
-			Console.WriteLine("Running sample 12");
-			output = Sample12.RunSample12(connectionStr);
-			Console.WriteLine("Sample 12 created {0}", output);
-			Console.WriteLine();
-
-			//Sample 13 - Shows a few ways to load data (Datatable, IEnumerable and more).
-			Console.WriteLine("Running sample 13");
-			Sample13.RunSample13();
-			Console.WriteLine("Sample 13 created {0}", Utils.OutputDir.Name);
-			Console.WriteLine();
-
-			//Sample 14 - Conditional Formatting
-			Console.WriteLine("Running sample 14");
-			Sample14.RunSample14();
-			Console.WriteLine("Sample 14 created {0}", Utils.OutputDir.Name);
-			Console.WriteLine();
-
-			//Sample 15 - Shows how to work with macro-enabled workbooks(VBA).
-			Console.WriteLine("Running sample 15-VBA");
-			Sample15.VBASample();
-			Console.WriteLine("Sample 15 created {0}", Utils.OutputDir.Name);
-			Console.WriteLine();
-
-			//Sample 16 - Shows how to add sparkline charts.
-			Console.WriteLine("Running sample 16-Sparklines");
-			Sample16.RunSample16();
-			Console.WriteLine("Sample 16 created {0}", Utils.OutputDir.Name);
-			Console.WriteLine();
-
-			//Sample 17 - Shows how to add sparkline charts with NamedRange data.
-			Console.WriteLine("Running sample 17-NamedRange data Sparklines");
-			Sample17.RunSample17();
-			Console.WriteLine("Sample 17 created {0}", Utils.OutputDir.Name);
-			Console.WriteLine();
-
-			//Sample FormulaCalc - Shows how to calculate formulas in the workbook.
-			Console.WriteLine("Running Sample_FormulaCalc");
-			Sample_FormulaCalc.RunSampleFormulaCalc();
-			Console.WriteLine();
-
-			//Sample AddFormulaFunction - Shows how to add your own implementations of excel functions to EPPlus.
-			Console.WriteLine("Running Sample_AddFormulaFunction");
-			Sample_AddFormulaFunction.RunSample_AddFormulaFunction();
-			Console.WriteLine();
+			RunSamples15To17AndFormulaSamples();
 		}
 		catch (Exception ex)
 		{
@@ -188,5 +99,109 @@ class Sample_Main
 		Console.WriteLine();
 		Console.WriteLine("Press the return key to exit...");
 		Console.Read();
+	}
+
+	private static void RunSamples15To17AndFormulaSamples()
+	{
+		//Sample 15 - Shows how to work with macro-enabled workbooks(VBA).
+		Console.WriteLine("Running sample 15-VBA");
+		Sample15.VBASample();
+		Console.WriteLine("Sample 15 created {0}", Utils.OutputDir.Name);
+		Console.WriteLine();
+
+		//Sample 16 - Shows how to add sparkline charts.
+		Console.WriteLine("Running sample 16-Sparklines");
+		Sample16.RunSample16();
+		Console.WriteLine("Sample 16 created {0}", Utils.OutputDir.Name);
+		Console.WriteLine();
+
+		//Sample 17 - Shows how to add sparkline charts with NamedRange data.
+		Console.WriteLine("Running sample 17-NamedRange data Sparklines");
+		Sample17.RunSample17();
+		Console.WriteLine("Sample 17 created {0}", Utils.OutputDir.Name);
+		Console.WriteLine();
+
+		//Sample FormulaCalc - Shows how to calculate formulas in the workbook.
+		Console.WriteLine("Running Sample_FormulaCalc");
+		Sample_FormulaCalc.RunSampleFormulaCalc();
+		Console.WriteLine();
+
+		//Sample AddFormulaFunction - Shows how to add your own implementations of excel functions to EPPlus.
+		Console.WriteLine("Running Sample_AddFormulaFunction");
+		Sample_AddFormulaFunction.RunSample_AddFormulaFunction();
+		Console.WriteLine();
+	}
+
+	private static void RunSamples8To14(string connectionStr)
+	{
+		//Sample 8 - Linq
+		//Opens Sample 7 and perform some Linq queries
+		Console.WriteLine("Running sample 8-Linq");
+		LinqSample.RunLinqSample();
+		Console.WriteLine();
+
+		//Sample 9 Loads two csv files into tables and creates an area chart and a Column/Line chart on the data.
+		//This sample also shows how to use a secondary axis.
+		Console.WriteLine("Running sample 9");
+		var output = Sample9.RunSample9();
+		Console.WriteLine("Sample 9 created: {0}", output);
+		Console.WriteLine();
+
+		//Sample 10 Swedish Quiz : Shows Encryption, workbook- and worksheet protection.
+		Console.WriteLine("Running sample 10");
+		Sample10.RunSample10();
+		Console.WriteLine("Sample 10 created: {0}", Utils.OutputDir.FullName);
+		Console.WriteLine();
+
+		//Sample 11 - Data validation
+		Console.WriteLine("Running sample 11");
+		output = Sample11.RunSample11();
+		Console.WriteLine("Sample 11 created {0}", output);
+		Console.WriteLine();
+
+		//Sample 12 - Pivottables
+		Console.WriteLine("Running sample 12");
+		output = Sample12.RunSample12(connectionStr);
+		Console.WriteLine("Sample 12 created {0}", output);
+		Console.WriteLine();
+
+		//Sample 13 - Shows a few ways to load data (Datatable, IEnumerable and more).
+		Console.WriteLine("Running sample 13");
+		Sample13.RunSample13();
+		Console.WriteLine("Sample 13 created {0}", Utils.OutputDir.Name);
+		Console.WriteLine();
+
+		//Sample 14 - Conditional Formatting
+		Console.WriteLine("Running sample 14");
+		Sample14.RunSample14();
+		Console.WriteLine("Sample 14 created {0}", Utils.OutputDir.Name);
+		Console.WriteLine();
+	}
+
+	private static void RunSamples5To7()
+	{
+		//Sample 5
+		//Open sample 1 and add a pie chart.
+		Console.WriteLine("Running sample 5");
+		var output = Sample5.RunSample5();
+		Console.WriteLine("Sample 5 created: {0}", output);
+		Console.WriteLine();
+
+		//Sample 6
+		//Creates an advanced report on a directory in the filesystem.
+		//Parameter 2 is the directory to report. Parameter 3 is how deep the scan will go. Parameter 4 Skips Icons if set to true (The icon handling is slow)
+		//This example demonstrates how to use outlines, tables,comments, shapes, pictures and charts.                
+		Console.WriteLine("Running sample 6");
+		output = Sample6.RunSample6(new DirectoryInfo(System.Reflection.Assembly.GetEntryAssembly().Location).Parent, 5, true);
+		Console.WriteLine("Sample 6 created: {0}", output);
+		Console.WriteLine();
+
+		//Sample 7
+		//This sample shows the performance capabilities of the component and shows sheet protection.
+		//Load X(param 2) rows with five columns
+		Console.WriteLine("Running sample 7");
+		output = Sample7.RunSample7(65534);
+		Console.WriteLine("Sample 7 created: {0}", output);
+		Console.WriteLine();
 	}
 }

@@ -58,7 +58,7 @@ public static class Sample17
 		var ws = package.Workbook.Worksheets.Add("Sheet1");
 
 		//Load the sample data with a Swedish culture setting
-		ws.Cells["A1"].LoadFromText(txt, new ExcelTextFormat() { Delimiter = ';', Culture = CultureInfo.GetCultureInfo("sv-SE") }, TableStyles.Light10, true);
+		ws.Cells["A1"].LoadFromText(txt, new ExcelTextFormat { Delimiter = ';', Culture = CultureInfo.GetCultureInfo("sv-SE") }, TableStyles.Light10, true);
 		ws.Cells["A2:A12"].Style.Numberformat.Format = "yyyy-mm-dd";
 		ws.Column(1).Width = 10.57;
 

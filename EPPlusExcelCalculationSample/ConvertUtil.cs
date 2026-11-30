@@ -45,13 +45,13 @@ namespace EPPlusExcelFormDemo
                 }
                 if (IsNumeric(v))
                 {
-                    if (v is DateTime)
+                    if (v is DateTime dateTime)
                     {
-                        d = ((DateTime)v).ToOADate();
+                        d = dateTime.ToOADate();
                     }
-                    else if (v is TimeSpan)
+                    else if (v is TimeSpan timeSpan)
                     {
-                        d = DateTime.FromOADate(0).Add((TimeSpan)v).ToOADate();
+                        d = DateTime.FromOADate(0).Add(timeSpan).ToOADate();
                     }
                     else
                     {

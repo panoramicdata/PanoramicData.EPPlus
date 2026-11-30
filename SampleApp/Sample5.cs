@@ -36,7 +36,7 @@ using System.Drawing;
 
 namespace SampleApp;
 
-class Sample5
+static class Sample5
 {
 	/// <summary>
 	/// Sample 5 - open Sample 1 and add 2 new rows and a Piechart
@@ -80,7 +80,7 @@ class Sample5
 			chart.SetSize(600, 300);
 
 			ExcelAddress valueAddress = new(2, 5, 6, 5);
-			var ser = chart.Series.Add(valueAddress.Address, "B2:B6") as ExcelPieChartSerie;
+			chart.Series.Add(valueAddress.Address, "B2:B6");
 			chart.DataLabel.ShowCategory = true;
 			chart.DataLabel.ShowPercent = true;
 

@@ -81,7 +81,6 @@ public partial class ReadTemplate
 	public void SaveCorruption()
 	{
 		using var p = new ExcelPackage(new FileInfo(@"C:\temp\bug\tables.xlsx"));
-		var ws = p.Workbook.Worksheets[1];
 		p.SaveAs(new FileInfo(@"c:\temp\bug\corr.xlsx"));
 	}
 	[TestMethod]

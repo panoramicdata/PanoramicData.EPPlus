@@ -36,7 +36,7 @@ using System.IO;
 using System.Text;
 namespace SampleApp;
 
-class Sample15
+static class Sample15
 {
 	public static void VBASample()
 	{
@@ -77,7 +77,6 @@ class Sample15
 		var sample1File = Utils.GetFileInfo("sample1.xlsx", false);
 		//Open Sample 1 again
 		ExcelPackage pck = new(sample1File);
-		var p = new ExcelPackage();
 		//Create a vba project             
 		pck.Workbook.CreateVBAProject();
 
@@ -98,10 +97,8 @@ class Sample15
 		//Call the newly created sub from the workbook open event
 		pck.Workbook.CodeModule.Code = "Private Sub Workbook_Open()\r\nCreateBubbleChart\r\nEnd Sub";
 
-		//Optionally, Sign the code with your company certificate.
-		//X509Store store = new X509Store(StoreName.My, StoreLocation.CurrentUser);
-		//store.Open(OpenFlags.ReadOnly);
-		//pck.Workbook.VbaProject.Signature.Certificate = store.Certificates[0];
+		//Optionally, sign the code with your company certificate. Open the current user's X509Store
+		//and assign one of its certificates to the Certificate property of the VBA project signature.
 
 		//And Save as xlsm
 		var fi = Utils.GetFileInfo("sample15-2.xlsm");
@@ -150,12 +147,12 @@ class Sample15
 		var code = GetCodeModule(codeDir, "CodeModule.txt");
 
 		//Insert your ships on the right board. you can changes these, but don't cheat ;)
-		var ships = new string[]{
+		string[] ships = [
 			"N3:N7",
 			"P2:S2",
 			"V9:V11",
 			"O10:Q10",
-			"R11:S11"};
+			"R11:S11"];
 
 		//Note: For security reasons you should never mix external data and code(to avoid code injections!), especially not on a webserver. 
 		//If you decide to do that anyway, be very careful with the validation of the data.
@@ -183,6 +180,18 @@ class Sample15
 		rt1.Bold = true;
 		tb.RichText.Add("\r\nDouble-click on the left board to make your move. Find and sink all ships to win!");
 
+		AddHeadersAndLog(ws);
+
+		//If you have a valid certificate for code signing you can set it on the VBA project signature.
+		//Look through the certificates in the current user's store for one that has a private key
+		//and is valid today, and assign it to the Certificate property.
+
+		var fi = Utils.GetFileInfo(@"sample15-3.xlsm");
+		pck.SaveAs(fi);
+	}
+
+	private static void AddHeadersAndLog(ExcelWorksheet ws)
+	{
 		//Set the headers.
 		ws.SetValue("B1", "Computer Grid");
 		ws.SetValue("M1", "Your Grid");
@@ -200,22 +209,6 @@ class Sample15
 		var cf = ws.Cells["B25:B224"].ConditionalFormatting.AddContainsText();
 		cf.Text = "hit";
 		cf.Style.Font.Color.Color = Color.Red;
-
-		//If you have a valid certificate for code signing you can use this code to set it.
-		///*** Try to find a cert valid for signing... ***/
-		//X509Store store = new X509Store(StoreLocation.CurrentUser);
-		//store.Open(OpenFlags.ReadOnly);   
-		//foreach (var cert in store.Certificates)
-		//{
-		//    if (cert.HasPrivateKey && cert.NotBefore <= DateTime.Today && cert.NotAfter >= DateTime.Today)
-		//    {
-		//        pck.Workbook.VbaProject.Signature.Certificate = cert;
-		//        break;
-		//    }
-		//}
-
-		var fi = Utils.GetFileInfo(@"sample15-3.xlsm");
-		pck.SaveAs(fi);
 	}
 
 	private static string GetCodeModule(DirectoryInfo codeDir, string fileName) => File.ReadAllText(Utils.GetFileInfo(codeDir, fileName, false).FullName);
@@ -252,24 +245,13 @@ class Sample15
 		{
 			for (var row = 0; row <= rng.End.Row - rng.Start.Row; row++)
 			{
-				if (col % 4 == 0)
+				rng.Offset(row, col, 1, 1).Style.Fill.Gradient.Degree = (col % 4) switch
 				{
-					rng.Offset(row, col, 1, 1).Style.Fill.Gradient.Degree = 45;
-				}
-
-				if (col % 4 == 1)
-				{
-					rng.Offset(row, col, 1, 1).Style.Fill.Gradient.Degree = 70;
-				}
-
-				if (col % 4 == 2)
-				{
-					rng.Offset(row, col, 1, 1).Style.Fill.Gradient.Degree = 110;
-				}
-				else
-				{
-					rng.Offset(row, col, 1, 1).Style.Fill.Gradient.Degree = 135;
-				}
+					0 => 45,
+					1 => 70,
+					2 => 110,
+					_ => 135
+				};
 			}
 		}
 		//Set the inner cell border to thin, light gray

@@ -81,6 +81,46 @@ public partial class WorkSheetTest
 	public void LoadData()
 	{
 		var ws = _pck.Workbook.Worksheets.Add("newsheet");
+		FillColumnData(ws);
+
+		// add autofilter
+		ws.Cells["U19:X24"].AutoFilter = true;
+		var pic = ws.Drawings.AddPicture("Pic1", EPPlusTest.Properties.Resources.Test1);
+		pic.SetPosition(150, 140);
+
+		AddTextOrientationAndNames(ws);
+
+		AddAlignmentAndUnderlineStyles(ws);
+
+		ws.Cells["E24"].Value = 0;
+		Assert.AreEqual("0", ws.Cells["E24"].Text);
+		ws.Cells["F7"].Style.Font.UnderLine = false;
+		ws.Names.Add("SheetName", ws.Cells["A1:A2"]);
+		ws.View.FreezePanes(3, 5);
+
+		foreach (var cell in ws.Cells["A1"])
+		{
+			Assert.Fail("A1 is not set");
+		}
+
+		foreach (var cell in ws.Cells[ws.Dimension.Address])
+		{
+			System.Diagnostics.Debug.WriteLine(cell.Address);
+		}
+
+		////Linq test
+		var res = from c in ws.Cells[ws.Dimension.Address] where c.Value != null && c.Value.ToString() == "Offset test 1" select c;
+
+		foreach (var cell in res)
+		{
+			System.Diagnostics.Debug.WriteLine(cell.Address);
+		}
+
+		SetWorkbookProperties();
+	}
+
+	private static void FillColumnData(ExcelWorksheet ws)
+	{
 		ws.Cells["T19"].Value = new TimeSpan(3, 30, 30);
 		ws.Cells["T20"].Value = new TimeSpan(9, 30, 30);
 		ws.Cells["T21"].Value = new TimeSpan(15, 30, 30);
@@ -123,12 +163,10 @@ public partial class WorkSheetTest
 		ws.Cells["Z22"].Value = "Text4";
 		ws.Cells["Z23"].Value = "Text5";
 		ws.Cells["Z24"].Value = "Text6";
+	}
 
-		// add autofilter
-		ws.Cells["U19:X24"].AutoFilter = true;
-		var pic = ws.Drawings.AddPicture("Pic1", EPPlusTest.Properties.Resources.Test1);
-		pic.SetPosition(150, 140);
-
+	private static void AddTextOrientationAndNames(ExcelWorksheet ws)
+	{
 		ws.Cells["A30"].Value = "Text orientation 45";
 		ws.Cells["A30"].Style.TextRotation = 45;
 		ws.Cells["B30"].Value = "Text orientation 90";
@@ -146,7 +184,10 @@ public partial class WorkSheetTest
 
 		ws.Workbook.Names["TestName"].Offset(1, 0).Value = "Offset test 1";
 		ws.Workbook.Names["TestName"].Offset(2, -1, 2, 2).Value = "Offset test 2";
+	}
 
+	private static void AddAlignmentAndUnderlineStyles(ExcelWorksheet ws)
+	{
 		//Test vertical align
 		ws.Cells["E19"].Value = "Subscript";
 		ws.Cells["E19"].Style.Font.VerticalAlign = ExcelVerticalAlignmentFont.Subscript;
@@ -180,31 +221,10 @@ public partial class WorkSheetTest
 		ws.Cells["F5"].Style.Font.UnderLineType = ExcelUnderLineType.None;
 		ws.Cells["F6:F7"].Style.Font.UnderLine = true;
 		ws.Cells["F7"].Style.Font.UnderLine = false;
+	}
 
-		ws.Cells["E24"].Value = 0;
-		Assert.AreEqual("0", ws.Cells["E24"].Text);
-		ws.Cells["F7"].Style.Font.UnderLine = false;
-		ws.Names.Add("SheetName", ws.Cells["A1:A2"]);
-		ws.View.FreezePanes(3, 5);
-
-		foreach (var cell in ws.Cells["A1"])
-		{
-			Assert.Fail("A1 is not set");
-		}
-
-		foreach (var cell in ws.Cells[ws.Dimension.Address])
-		{
-			System.Diagnostics.Debug.WriteLine(cell.Address);
-		}
-
-		////Linq test
-		var res = from c in ws.Cells[ws.Dimension.Address] where c.Value != null && c.Value.ToString() == "Offset test 1" select c;
-
-		foreach (var cell in res)
-		{
-			System.Diagnostics.Debug.WriteLine(cell.Address);
-		}
-
+	private void SetWorkbookProperties()
+	{
 		_pck.Workbook.Properties.Author = "Jan Källman";
 		_pck.Workbook.Properties.Category = "Category";
 		_pck.Workbook.Properties.Comments = "Comments";

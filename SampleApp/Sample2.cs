@@ -38,7 +38,7 @@ namespace SampleApp;
 /// <summary>
 /// Simply opens an existing file and reads some values and properties
 /// </summary>
-class Sample2
+static class Sample2
 {
 	public static void RunSample2(string FilePath)
 	{

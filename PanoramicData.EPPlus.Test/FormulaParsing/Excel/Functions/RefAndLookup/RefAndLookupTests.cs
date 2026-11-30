@@ -14,6 +14,8 @@ public partial class RefAndLookupTests
 {
 	const string WorksheetName = null;
 
+	public TestContext TestContext { get; set; }
+
 	private static LookupArguments CreateLookupArguments(params object[] args)
 		=> new(FunctionsHelper.CreateArgs(args), ParsingContext.Create());
 

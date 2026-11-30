@@ -55,8 +55,25 @@ class Sample6
 		#region IComparable<StatItem> Members
 
 		//Default compare Size
-		public int CompareTo(StatItem other) => Size < other.Size ? -1 :
+		public int CompareTo(StatItem other) => other is null ? 1 :
+						Size < other.Size ? -1 :
 						Size > other.Size ? 1 : 0;
+
+		public override bool Equals(object obj) => obj is StatItem other && CompareTo(other) == 0;
+
+		public override int GetHashCode() => Size.GetHashCode();
+
+		public static bool operator ==(StatItem left, StatItem right) => left is null ? right is null : left.Equals(right);
+
+		public static bool operator !=(StatItem left, StatItem right) => !(left == right);
+
+		public static bool operator <(StatItem left, StatItem right) => left is null ? right is not null : left.CompareTo(right) < 0;
+
+		public static bool operator <=(StatItem left, StatItem right) => left is null || left.CompareTo(right) <= 0;
+
+		public static bool operator >(StatItem left, StatItem right) => left is not null && left.CompareTo(right) > 0;
+
+		public static bool operator >=(StatItem left, StatItem right) => left is null ? right is null : left.CompareTo(right) >= 0;
 
 		#endregion
 	}
@@ -82,6 +99,47 @@ class Sample6
 		//Add the Content sheet
 		var ws = pck.Workbook.Worksheets.Add("Content");
 
+		SetUpContentSheet(ws);
+		//height is 20 pixels 
+		var height = 20 * 0.75;
+		//Start at row 2
+		var row = 2;
+
+		//Load the directory content to sheet 1
+		row = AddDirectory(ws, dir, row, height, 0, skipIcons);
+
+		ws.OutLineSummaryBelow = false;
+
+		//Format columns
+		ws.Cells[1, 3, row - 1, 3].Style.Numberformat.Format = "#,##0";
+		ws.Cells[1, 4, row - 1, 4].Style.Numberformat.Format = "yyyy-MM-dd hh:mm";
+		ws.Cells[1, 5, row - 1, 5].Style.Numberformat.Format = "yyyy-MM-dd hh:mm";
+
+		AddDescriptionShape(ws);
+		ws.Calculate();
+		ws.Cells[1, 2, row, 5].AutoFitColumns();
+
+		//Add the graph sheet
+		AddGraphs(pck, dir.FullName);
+
+		//Add a HyperLink to the statistics sheet. 
+		var namedStyle = pck.Workbook.Styles.CreateNamedStyle("HyperLink");   //This one is language dependent
+		namedStyle.Style.Font.UnderLine = true;
+		namedStyle.Style.Font.Color.SetColor(Color.Blue);
+		ws.Cells["K13"].Hyperlink = new ExcelHyperLink("Statistics!A1", "Statistics");
+		ws.Cells["K13"].StyleName = "HyperLink";
+
+		SetPrinterSettings(ws, row);
+		pck.Workbook.Calculate();
+
+		//Done! save the sheet
+		pck.Save();
+
+		return newFile.FullName;
+	}
+
+	private static void SetUpContentSheet(ExcelWorksheet ws)
+	{
 		ws.View.ShowGridLines = false;
 
 		ws.Column(1).Width = 2.5;
@@ -106,21 +164,10 @@ class Sample6
 
 		ws.View.FreezePanes(2, 1);
 		ws.Select("A2");
-		//height is 20 pixels 
-		var height = 20 * 0.75;
-		//Start at row 2
-		var row = 2;
+	}
 
-		//Load the directory content to sheet 1
-		row = AddDirectory(ws, dir, row, height, 0, skipIcons);
-
-		ws.OutLineSummaryBelow = false;
-
-		//Format columns
-		ws.Cells[1, 3, row - 1, 3].Style.Numberformat.Format = "#,##0";
-		ws.Cells[1, 4, row - 1, 4].Style.Numberformat.Format = "yyyy-MM-dd hh:mm";
-		ws.Cells[1, 5, row - 1, 5].Style.Numberformat.Format = "yyyy-MM-dd hh:mm";
-
+	private static void AddDescriptionShape(ExcelWorksheet ws)
+	{
 		//Add the textbox
 		var shape = ws.Drawings.AddShape("txtDesc", eShapeStyle.Rect);
 		shape.SetPosition(1, 5, 6, 5);
@@ -138,31 +185,16 @@ class Sample6
 		shape.TextAnchoring = eTextAnchoringType.Top;
 		shape.TextVertical = eTextVerticalType.Horizontal;
 		shape.TextAnchoringControl = false;
-		ws.Calculate();
-		ws.Cells[1, 2, row, 5].AutoFitColumns();
+	}
 
-		//Add the graph sheet
-		AddGraphs(pck, row, dir.FullName);
-
-		//Add a HyperLink to the statistics sheet. 
-		var namedStyle = pck.Workbook.Styles.CreateNamedStyle("HyperLink");   //This one is language dependent
-		namedStyle.Style.Font.UnderLine = true;
-		namedStyle.Style.Font.Color.SetColor(Color.Blue);
-		ws.Cells["K13"].Hyperlink = new ExcelHyperLink("Statistics!A1", "Statistics");
-		ws.Cells["K13"].StyleName = "HyperLink";
-
+	private static void SetPrinterSettings(ExcelWorksheet ws, int row)
+	{
 		//Printer settings
 		ws.PrinterSettings.FitToPage = true;
 		ws.PrinterSettings.FitToWidth = 1;
 		ws.PrinterSettings.FitToHeight = 0;
 		ws.PrinterSettings.RepeatRows = new ExcelAddress("1:1"); //Print titles
 		ws.PrinterSettings.PrintArea = ws.Cells[1, 1, row - 1, 5];
-		pck.Workbook.Calculate();
-
-		//Done! save the sheet
-		pck.Save();
-
-		return newFile.FullName;
 	}
 	/// <summary>
 	/// This method adds the comment to the header row
@@ -208,30 +240,13 @@ class Sample6
 	/// Add the second sheet containg the graphs
 	/// </summary>
 	/// <param name="pck">Package</param>
-	/// <param name="rows"></param>
-	/// <param name="header"></param>
-	private static void AddGraphs(ExcelPackage pck, int rows, string dir)
+	/// <param name="dir">The directory that was scanned</param>
+	private static void AddGraphs(ExcelPackage pck, string dir)
 	{
 		var ws = pck.Workbook.Worksheets.Add("Statistics");
 		ws.View.ShowGridLines = false;
 
-		//Set first the header and format it
-		ws.Cells["A1"].Value = "Statistics for ";
-		using (var r = ws.Cells["A1:O1"])
-		{
-			r.Merge = true;
-			r.Style.Font.Name = "Arial";
-			r.Style.Font.Size = 22;
-			r.Style.Font.Color.SetColor(Color.White);
-			r.Style.HorizontalAlignment = ExcelHorizontalAlignment.CenterContinuous;
-			r.Style.Fill.PatternType = ExcelFillStyle.Solid;
-			r.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(23, 55, 93));
-		}
-
-		//Use the RichText property to change the font for the directory part of the cell
-		var rtDir = ws.Cells["A1"].RichText.Add(dir);
-		rtDir.FontName = "Consolas";
-		rtDir.Size = 18;
+		AddStatisticsHeader(ws, dir);
 
 		//Start with the Extention Size 
 		List<StatItem> lst = new(_extStat.Values);
@@ -312,23 +327,7 @@ class Sample6
 	{
 		//Add Headers
 		var row = startRow;
-		if (header != "")
-		{
-			ws.Cells[row, 1].Value = header;
-			using (var r = ws.Cells[row, 1, row, 2])
-			{
-				r.Merge = true;
-				r.Style.Font.Name = "Arial";
-				r.Style.Font.Size = 16;
-				r.Style.Font.Italic = true;
-				r.Style.Font.Color.SetColor(Color.White);
-				r.Style.HorizontalAlignment = ExcelHorizontalAlignment.CenterContinuous;
-				r.Style.Fill.PatternType = ExcelFillStyle.Solid;
-				r.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(79, 129, 189));
-			}
-
-			row++;
-		}
+		row = AddSectionHeader(ws, row, header);
 
 		var tblStart = row;
 		//Header 2
@@ -362,18 +361,7 @@ class Sample6
 		}
 
 		//If we have more than 10 items, sum...
-		long rest = 0;
-		for (var i = 0; i < lst.Count - 10; i++)
-		{
-			if (propertyName == "Size")
-			{
-				rest += lst[i].Size;
-			}
-			else
-			{
-				rest += lst[i].Count;
-			}
-		}
+		var rest = SumOthers(lst, propertyName);
 		//... and add anothers row
 		if (rest > 0)
 		{
@@ -399,7 +387,7 @@ class Sample6
 	{
 		using var rowRange = ws.Cells[row, 1, row, 2];
 		rowRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
-		if (row % 2 == 1)
+		if (row % 2 != 0)
 		{
 			rowRange.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
 		}
@@ -483,7 +471,7 @@ class Sample6
 		else
 		{
 			var ext = file.Extension.Length > 0 ? file.Extension.Remove(0, 1) : "";
-			_extStat.Add(file.Extension, new StatItem() { Name = ext, Count = 1, Size = file.Length });
+			_extStat.Add(file.Extension, new StatItem { Name = ext, Count = 1, Size = file.Length });
 		}
 
 		//File top 10
@@ -501,5 +489,65 @@ class Sample6
 			_fileSize.Add(new StatItem { Name = file.Name, Size = file.Length });
 			_fileSize.Sort();
 		}
+	}
+
+	private static long SumOthers(List<StatItem> lst, string propertyName)
+	{
+		long rest = 0;
+		for (var i = 0; i < lst.Count - 10; i++)
+		{
+			if (propertyName == "Size")
+			{
+				rest += lst[i].Size;
+			}
+			else
+			{
+				rest += lst[i].Count;
+			}
+		}
+		return rest;
+	}
+
+	private static int AddSectionHeader(ExcelWorksheet ws, int row, string header)
+	{
+		if (header != "")
+		{
+			ws.Cells[row, 1].Value = header;
+			using (var r = ws.Cells[row, 1, row, 2])
+			{
+				r.Merge = true;
+				r.Style.Font.Name = "Arial";
+				r.Style.Font.Size = 16;
+				r.Style.Font.Italic = true;
+				r.Style.Font.Color.SetColor(Color.White);
+				r.Style.HorizontalAlignment = ExcelHorizontalAlignment.CenterContinuous;
+				r.Style.Fill.PatternType = ExcelFillStyle.Solid;
+				r.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(79, 129, 189));
+			}
+
+			row++;
+		}
+		return row;
+	}
+
+	private static void AddStatisticsHeader(ExcelWorksheet ws, string dir)
+	{
+		//Set first the header and format it
+		ws.Cells["A1"].Value = "Statistics for ";
+		using (var r = ws.Cells["A1:O1"])
+		{
+			r.Merge = true;
+			r.Style.Font.Name = "Arial";
+			r.Style.Font.Size = 22;
+			r.Style.Font.Color.SetColor(Color.White);
+			r.Style.HorizontalAlignment = ExcelHorizontalAlignment.CenterContinuous;
+			r.Style.Fill.PatternType = ExcelFillStyle.Solid;
+			r.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(23, 55, 93));
+		}
+
+		//Use the RichText property to change the font for the directory part of the cell
+		var rtDir = ws.Cells["A1"].RichText.Add(dir);
+		rtDir.FontName = "Consolas";
+		rtDir.Size = 18;
 	}
 }

@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 
 namespace SampleApp;
 
-class Sample7
+static class Sample7
 {
 	/// <summary>
 	/// This sample load a number of rows, style them and insert a row at the top.
@@ -58,36 +58,13 @@ class Sample7
 			//Insert a row at the top. Note that the formula-addresses are shifted down
 			ws.InsertRow(1, 1);
 
-			//Write the headers and style them
-			ws.Cells["A1"].Value = "Index";
-			ws.Cells["B1"].Value = "Text";
-			ws.Cells["C1"].Value = "Date";
-			ws.Cells["D1"].Value = "Number";
-			ws.Cells["E1"].Value = "Formula";
-			ws.View.FreezePanes(2, 1);
-
-			using (var rng = ws.Cells["A1:E1"])
-			{
-				rng.Style.Font.Bold = true;
-				rng.Style.Font.Color.SetColor(Color.White);
-				rng.Style.WrapText = true;
-				rng.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
-				rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-				rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
-				rng.Style.Fill.BackgroundColor.SetColor(Color.DarkBlue);
-			}
+			WriteHeaders(ws);
 
 			Console.WriteLine("{0:HH.mm.ss}\tAutofit columns and lock and format cells...", DateTime.Now);
 			ws.Cells[rows - 100, 1, rows, 5].AutoFitColumns(5);   //Auto fit using the last 100 rows with minimum width 5
 			ws.Column(5).Width = 15;                            //We need to set the width for column F manually since the end sum formula is the widest cell in the column (EPPlus don't calculate any forumlas, so no output text is avalible). 
 
-			//Now we set the sheetprotection and a password.
-			ws.Cells[2, 3, rows + 1, 4].Style.Locked = false;
-			ws.Cells[2, 3, rows + 1, 4].Style.Fill.PatternType = ExcelFillStyle.Solid;
-			ws.Cells[2, 3, rows + 1, 4].Style.Fill.BackgroundColor.SetColor(Color.White);
-			ws.Cells[1, 5, rows + 2, 5].Style.Hidden = true;    //Hide the formula
-
-			ws.Protection.SetPassword("EPPlus");
+			ProtectSheet(ws, rows);
 
 			ws.Select("C2");
 			Console.WriteLine("{0:HH.mm.ss}\tSaving...", DateTime.Now);
@@ -97,5 +74,38 @@ class Sample7
 
 		Console.WriteLine("{0:HH.mm.ss}\tDone!!", DateTime.Now);
 		return newFile.FullName;
+	}
+
+	private static void WriteHeaders(ExcelWorksheet ws)
+	{
+		//Write the headers and style them
+		ws.Cells["A1"].Value = "Index";
+		ws.Cells["B1"].Value = "Text";
+		ws.Cells["C1"].Value = "Date";
+		ws.Cells["D1"].Value = "Number";
+		ws.Cells["E1"].Value = "Formula";
+		ws.View.FreezePanes(2, 1);
+
+		using (var rng = ws.Cells["A1:E1"])
+		{
+			rng.Style.Font.Bold = true;
+			rng.Style.Font.Color.SetColor(Color.White);
+			rng.Style.WrapText = true;
+			rng.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+			rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+			rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
+			rng.Style.Fill.BackgroundColor.SetColor(Color.DarkBlue);
+		}
+	}
+
+	private static void ProtectSheet(ExcelWorksheet ws, int rows)
+	{
+		//Now we set the sheetprotection and a password.
+		ws.Cells[2, 3, rows + 1, 4].Style.Locked = false;
+		ws.Cells[2, 3, rows + 1, 4].Style.Fill.PatternType = ExcelFillStyle.Solid;
+		ws.Cells[2, 3, rows + 1, 4].Style.Fill.BackgroundColor.SetColor(Color.White);
+		ws.Cells[1, 5, rows + 2, 5].Style.Hidden = true;    //Hide the formula
+
+		ws.Protection.SetPassword("EPPlus");
 	}
 }

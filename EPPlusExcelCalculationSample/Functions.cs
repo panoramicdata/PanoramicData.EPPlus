@@ -23,7 +23,7 @@ namespace EPPlusExcelFormDemo
             var sb = new StringBuilder();
             foreach (var f in functions)
             {                
-                sb.AppendLine(f.ToUpper());
+                sb.AppendLine(f.ToUpperInvariant());
             }
             textBox1.Text = sb.ToString();
         }

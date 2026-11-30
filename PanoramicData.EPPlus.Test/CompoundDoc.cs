@@ -146,16 +146,7 @@ public class CompoundDoc
 			cols.Style.Fill.PatternType = ExcelFillStyle.Solid;
 			cols.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
 
-			for (var row = 1; row <= Rows; row++)
-			{
-				for (var c = 0; c < colMult * 5; c += 5)
-				{
-					ws.SetValue(row, 1 + c, row);                               //The SetValue method is a little bit faster than using the Value property
-					ws.SetValue(row, 2 + c, string.Format("Row {0}", row));
-					ws.SetValue(row, 3 + c, DateTime.Today.AddDays(row));
-					ws.SetValue(row, 4 + c, Random.Shared.NextDouble() * 10000);
-				}
-			}
+			LoadRows(ws, Rows, colMult);
 
 			var endC = colMult * 5;
 			ws.Cells[1, endC, Rows, endC].FormulaR1C1 = "RC[-4]+RC[-1]";
@@ -176,36 +167,13 @@ public class CompoundDoc
 			//Insert a row at the top. Note that the formula-addresses are shifted down
 			ws.InsertRow(1, 1);
 
-			//Write the headers and style them
-			ws.Cells["A1"].Value = "Index";
-			ws.Cells["B1"].Value = "Text";
-			ws.Cells["C1"].Value = "Date";
-			ws.Cells["D1"].Value = "Number";
-			ws.Cells["E1"].Value = "Formula";
-			ws.View.FreezePanes(2, 1);
-
-			using (var rng = ws.Cells["A1:E1"])
-			{
-				rng.Style.Font.Bold = true;
-				rng.Style.Font.Color.SetColor(Color.White);
-				rng.Style.WrapText = true;
-				rng.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
-				rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-				rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
-				rng.Style.Fill.BackgroundColor.SetColor(Color.DarkBlue);
-			}
+			WriteHeaders(ws);
 
 			Console.WriteLine("{0:HH.mm.ss}\tAutofit columns and lock and format cells...", DateTime.Now);
 			ws.Cells[Rows - 100, 1, Rows, 5].AutoFitColumns(5);   //Auto fit using the last 100 rows with minimum width 5
 			ws.Column(5).Width = 15;                            //We need to set the width for column F manually since the end sum formula is the widest cell in the column (EPPlus don't calculate any forumlas, so no output text is avalible). 
 
-			//Now we set the sheetprotection and a password.
-			ws.Cells[2, 3, Rows + 1, 4].Style.Locked = false;
-			ws.Cells[2, 3, Rows + 1, 4].Style.Fill.PatternType = ExcelFillStyle.Solid;
-			ws.Cells[2, 3, Rows + 1, 4].Style.Fill.BackgroundColor.SetColor(Color.White);
-			ws.Cells[1, 5, Rows + 2, 5].Style.Hidden = true;    //Hide the formula
-
-			ws.Protection.SetPassword("EPPlus");
+			ProtectSheet(ws, Rows);
 
 			ws.Select("C2");
 			Console.WriteLine("{0:HH.mm.ss}\tSaving...", DateTime.Now);
@@ -215,6 +183,53 @@ public class CompoundDoc
 		}
 
 		Console.WriteLine("{0:HH.mm.ss}\tDone!!", DateTime.Now);
+	}
+
+	private static void LoadRows(ExcelWorksheet ws, int rows, int colMult)
+	{
+		for (var row = 1; row <= rows; row++)
+		{
+			for (var c = 0; c < colMult * 5; c += 5)
+			{
+				ws.SetValue(row, 1 + c, row);                               //The SetValue method is a little bit faster than using the Value property
+				ws.SetValue(row, 2 + c, string.Format("Row {0}", row));
+				ws.SetValue(row, 3 + c, DateTime.Today.AddDays(row));
+				ws.SetValue(row, 4 + c, Random.Shared.NextDouble() * 10000);
+			}
+		}
+	}
+
+	private static void WriteHeaders(ExcelWorksheet ws)
+	{
+		//Write the headers and style them
+		ws.Cells["A1"].Value = "Index";
+		ws.Cells["B1"].Value = "Text";
+		ws.Cells["C1"].Value = "Date";
+		ws.Cells["D1"].Value = "Number";
+		ws.Cells["E1"].Value = "Formula";
+		ws.View.FreezePanes(2, 1);
+
+		using (var rng = ws.Cells["A1:E1"])
+		{
+			rng.Style.Font.Bold = true;
+			rng.Style.Font.Color.SetColor(Color.White);
+			rng.Style.WrapText = true;
+			rng.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+			rng.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+			rng.Style.Fill.PatternType = ExcelFillStyle.Solid;
+			rng.Style.Fill.BackgroundColor.SetColor(Color.DarkBlue);
+		}
+	}
+
+	private static void ProtectSheet(ExcelWorksheet ws, int rows)
+	{
+		//Now we set the sheetprotection and a password.
+		ws.Cells[2, 3, rows + 1, 4].Style.Locked = false;
+		ws.Cells[2, 3, rows + 1, 4].Style.Fill.PatternType = ExcelFillStyle.Solid;
+		ws.Cells[2, 3, rows + 1, 4].Style.Fill.BackgroundColor.SetColor(Color.White);
+		ws.Cells[1, 5, rows + 2, 5].Style.Hidden = true;    //Hide the formula
+
+		ws.Protection.SetPassword("EPPlus");
 	}
 	[TestMethod, Ignore]
 	public void ReadPerfTest()

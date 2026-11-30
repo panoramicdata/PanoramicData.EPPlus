@@ -15,7 +15,7 @@ namespace SampleApp;
 /// 
 /// For further details on how to build functions, have a look in the EPPlus.FormulaParsing.Excel.Functions namespace
 /// </summary>
-class Sample_AddFormulaFunction
+static class Sample_AddFormulaFunction
 {
 	public static void RunSample_AddFormulaFunction()
 	{
@@ -24,9 +24,8 @@ class Sample_AddFormulaFunction
 		package.Workbook.FormulaParserManager.LoadFunctionModule(new MyFunctionModule());
 
 		// Note that if you dont want to write a module, you can also
-		// add new functions to the parser this way:
-		// package.Workbook.FormulaParserManager.AddOrReplaceFunction("sum.addtwo", new SumAddTwo());-
-		// package.Workbook.FormulaParserManager.AddOrReplaceFunction("seanconneryfy", new SeanConneryfy());
+		// add new functions to the parser one at a time with the AddOrReplaceFunction method of the
+		// FormulaParserManager, for example "sum.addtwo" with SumAddTwo and "seanconneryfy" with SeanConneryfy.
 
 
 		//Override the buildin Text function to handle swedish date formatting strings. Excel has localized date format strings with is now supported by EPPlus.

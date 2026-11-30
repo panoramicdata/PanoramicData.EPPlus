@@ -58,27 +58,36 @@ public partial class CalculationTests
 	private static string GetOutput(string file)
 	{
 		using var pck = new ExcelPackage(new FileInfo(file));
+		var fr = CaptureFormulaResults(pck);
+
+		pck.Workbook.Calculate();
+		var fileErr = new StreamWriter(new FileStream("c:\\temp\\err.txt", FileMode.Append));
+		var nErrors = CompareResults(pck, fr, fileErr);
+
+		fileErr.Close();
+		return nErrors.ToString();
+	}
+
+	private static Dictionary<string, object> CaptureFormulaResults(ExcelPackage pck)
+	{
 		var fr = new Dictionary<string, object>();
-		foreach (var ws in pck.Workbook.Worksheets)
+		foreach (var ws in pck.Workbook.Worksheets.Where(w => w is not ExcelChartsheet))
 		{
-			if (ws is not ExcelChartsheet)
+			foreach (var cell in ws.Cells.Where(c => !string.IsNullOrEmpty(c.Formula)))
 			{
-				foreach (var cell in ws.Cells)
-				{
-					if (!string.IsNullOrEmpty(cell.Formula))
-					{
-						fr.Add(ws.PositionID.ToString() + "," + cell.Address, cell.Value);
-						ws.SetValueInner(cell.Start.Row, cell.Start.Column, null);
-					}
-				}
+				fr.Add(ws.PositionID.ToString() + "," + cell.Address, cell.Value);
+				ws.SetValueInner(cell.Start.Row, cell.Start.Column, null);
 			}
 		}
 
-		pck.Workbook.Calculate();
+		return fr;
+	}
+
+	private static int CompareResults(ExcelPackage pck, Dictionary<string, object> fr, StreamWriter fileErr)
+	{
 		var nErrors = 0;
 		ExcelWorksheet sheet = null;
 		var adr = "";
-		var fileErr = new StreamWriter(new FileStream("c:\\temp\\err.txt", FileMode.Append));
 		foreach (var cell in fr.Keys)
 		{
 			try
@@ -87,26 +96,7 @@ public partial class CalculationTests
 				var ix = int.Parse(spl[0]);
 				sheet = pck.Workbook.Worksheets[ix];
 				adr = spl[1];
-				if (fr[cell] is double && (sheet.Cells[adr].Value is double || sheet.Cells[adr].Value is decimal || OfficeOpenXml.Compatibility.TypeCompat.IsPrimitive(sheet.Cells[adr].Value)))
-				{
-					var d1 = Convert.ToDouble(fr[cell]);
-					var d2 = Convert.ToDouble(sheet.Cells[adr].Value);
-					if (Equals(d1, d2))
-					{
-						continue;
-					}
-					else
-					{
-						fileErr.WriteLine("Diff cell " + sheet.Name + "!" + adr + "\t" + d1.ToString("R15") + "\t" + d2.ToString("R15"));
-					}
-				}
-				else
-				{
-					if ((fr[cell] ?? "").ToString() != (sheet.Cells[adr].Value ?? "").ToString())
-					{
-						fileErr.WriteLine("String?  cell " + sheet.Name + "!" + adr + "\t" + (fr[cell] ?? "").ToString() + "\t" + (sheet.Cells[adr].Value ?? "").ToString());
-					}
-				}
+				CompareCell(sheet, adr, fr[cell], fileErr);
 			}
 			catch (Exception e)
 			{
@@ -117,7 +107,27 @@ public partial class CalculationTests
 			}
 		}
 
-		fileErr.Close();
-		return nErrors.ToString();
+		return nErrors;
 	}
+
+	private static void CompareCell(ExcelWorksheet sheet, string adr, object expected, StreamWriter fileErr)
+	{
+		var actual = sheet.Cells[adr].Value;
+		if (IsComparableAsNumber(expected, actual))
+		{
+			var d1 = Convert.ToDouble(expected);
+			var d2 = Convert.ToDouble(actual);
+			if (!Equals(d1, d2))
+			{
+				fileErr.WriteLine("Diff cell " + sheet.Name + "!" + adr + "\t" + d1.ToString("R15") + "\t" + d2.ToString("R15"));
+			}
+		}
+		else if ((expected ?? "").ToString() != (actual ?? "").ToString())
+		{
+			fileErr.WriteLine("String?  cell " + sheet.Name + "!" + adr + "\t" + (expected ?? "").ToString() + "\t" + (actual ?? "").ToString());
+		}
+	}
+
+	private static bool IsComparableAsNumber(object expected, object actual)
+		=> expected is double && (actual is double || actual is decimal || OfficeOpenXml.Compatibility.TypeCompat.IsPrimitive(actual));
 }

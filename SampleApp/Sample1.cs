@@ -35,7 +35,7 @@ using OfficeOpenXml.Style;
 using OfficeOpenXml.FormulaParsing;
 namespace SampleApp;
 
-class Sample1
+static class Sample1
 {
 	/// <summary>
 	/// Sample 1 - simply creates a new workbook from scratch.
@@ -100,7 +100,19 @@ class Sample1
 
 		worksheet.Cells.AutoFitColumns(0);  //Autofit columns for all cells
 
-		// lets set the header text 
+		SetHeaderFooterAndPrinterSettings(worksheet);
+
+		SetDocumentProperties(package);
+
+		var xlFile = Utils.GetFileInfo("sample1.xlsx");
+		// save our new workbook in the output directory and we are done!
+		package.SaveAs(xlFile);
+		return xlFile.FullName;
+	}
+
+	private static void SetHeaderFooterAndPrinterSettings(ExcelWorksheet worksheet)
+	{
+		// lets set the header text
 		worksheet.HeaderFooter.OddHeader.CenteredText = "&24&U&\"Arial,Regular Bold\" Inventory";
 		// add the page number to the footer plus the total number of pages
 		worksheet.HeaderFooter.OddFooter.RightAlignedText =
@@ -115,7 +127,10 @@ class Sample1
 
 		// Change the sheet view to show it in page layout mode
 		worksheet.View.PageLayoutView = true;
+	}
 
+	private static void SetDocumentProperties(ExcelPackage package)
+	{
 		// set some document properties
 		package.Workbook.Properties.Title = "Invertory";
 		package.Workbook.Properties.Author = "Jan Källman";
@@ -127,10 +142,5 @@ class Sample1
 		// set some custom property values
 		package.Workbook.Properties.SetCustomPropertyValue("Checked by", "Jan Källman");
 		package.Workbook.Properties.SetCustomPropertyValue("AssemblyName", "EPPlus");
-
-		var xlFile = Utils.GetFileInfo("sample1.xlsx");
-		// save our new workbook in the output directory and we are done!
-		package.SaveAs(xlFile);
-		return xlFile.FullName;
 	}
 }

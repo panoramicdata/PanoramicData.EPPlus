@@ -2,9 +2,9 @@
 
 namespace SampleApp;
 
-public class Utils
+public static class Utils
 {
-	static DirectoryInfo _outputDir = null;
+	static DirectoryInfo _outputDir;
 	public static DirectoryInfo OutputDir
 	{
 		get
@@ -20,17 +20,13 @@ public class Utils
 			}
 		}
 	}
-	public static FileInfo GetFileInfo(string file, bool deleteIfExists = true)
-	{
-		var fi = new FileInfo(OutputDir.FullName + Path.DirectorySeparatorChar + file);
-		if (deleteIfExists && fi.Exists)
-		{
-			fi.Delete();  // ensures we create a new workbook
-		}
+	public static FileInfo GetFileInfo(string file) => GetFileInfo(file, true);
 
-		return fi;
-	}
-	public static FileInfo GetFileInfo(DirectoryInfo altOutputDir, string file, bool deleteIfExists = true)
+	public static FileInfo GetFileInfo(string file, bool deleteIfExists) => GetFileInfo(OutputDir, file, deleteIfExists);
+
+	public static FileInfo GetFileInfo(DirectoryInfo altOutputDir, string file) => GetFileInfo(altOutputDir, file, true);
+
+	public static FileInfo GetFileInfo(DirectoryInfo altOutputDir, string file, bool deleteIfExists)
 	{
 		var fi = new FileInfo(altOutputDir.FullName + Path.DirectorySeparatorChar + file);
 		if (deleteIfExists && fi.Exists)

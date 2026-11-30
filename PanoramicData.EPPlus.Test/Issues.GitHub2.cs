@@ -152,7 +152,7 @@ public partial class Issues
 		using var pck = new ExcelPackage(fi);
 		var ws = pck.Workbook.Worksheets.Add("Pictures");
 		var row = 1;
-		foreach (var f in Directory.EnumerateFiles(@"c:\temp\addin_temp\Addin\img\open_icon_library-full\icons\ico\16x16\actions\"))
+		foreach (var f in Directory.EnumerateFiles(@"c:\temp\addin_temp\Addin\img\open_icon_library-full\icons\ico\16x16\actions"))
 		{
 			var b = File.ReadAllBytes(f);
 			var pic = ws.Drawings.AddPicture($"Image{(row + 1) / 2}", b);

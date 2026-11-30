@@ -81,7 +81,7 @@ public class HomeController(IWebHostEnvironment hostingEnvironment) : Controller
 
 		using var package = new ExcelPackage(memoryStream);
 		var worksheet = package.Workbook.Worksheets[1]; // Tip: To access the first worksheet, try index 1, not 0
-		return Content(readExcelPackageToString(package, worksheet));
+		return Content(readExcelPackageToString(worksheet));
 	}
 
 	/// <summary>
@@ -115,10 +115,10 @@ public class HomeController(IWebHostEnvironment hostingEnvironment) : Controller
 	private static string readExcelPackage(FileInfo fileInfo, string worksheetName)
 	{
 		using var package = new ExcelPackage(fileInfo);
-		return readExcelPackageToString(package, package.Workbook.Worksheets[worksheetName]);
+		return readExcelPackageToString(package.Workbook.Worksheets[worksheetName]);
 	}
 
-	private static string readExcelPackageToString(ExcelPackage package, ExcelWorksheet worksheet)
+	private static string readExcelPackageToString(ExcelWorksheet worksheet)
 	{
 		var rowCount = worksheet.Dimension?.Rows;
 		var colCount = worksheet.Dimension?.Columns;
