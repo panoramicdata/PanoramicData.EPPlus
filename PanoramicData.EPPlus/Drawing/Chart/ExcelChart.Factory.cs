@@ -55,7 +55,7 @@ public partial class ExcelChart
 			LoadXmlSafe(chartXml, part.GetStream());
 
 			ExcelChart topChart = null;
-			foreach (XmlElement n in chartXml.SelectSingleNode(rootPath, drawings.NameSpaceManager).ChildNodes)
+			foreach (XmlElement n in chartXml.SelectSingleNode("c:chartSpace/c:chart/c:plotArea", drawings.NameSpaceManager).ChildNodes)
 			{
 				if (topChart == null)
 				{
