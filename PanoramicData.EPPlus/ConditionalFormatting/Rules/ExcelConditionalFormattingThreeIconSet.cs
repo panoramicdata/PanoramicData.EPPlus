@@ -182,12 +182,8 @@ public class ExcelConditionalFormattingIconSetBase<T>
 			eExcelConditionalFormattingValueObjectType.Percent,
 			value,
 			"",
-			eExcelConditionalFormattingRuleType.ThreeIconSet,
-			address,
-			priority,
-			worksheet,
-			iconNode,
-			namespaceManager);
+			new ExcelConditionalFormattingCfvoContext(eExcelConditionalFormattingRuleType.ThreeIconSet, address, priority, worksheet, namespaceManager),
+			iconNode);
 	}
 
 	/// <summary>

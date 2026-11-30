@@ -136,12 +136,8 @@ public class ExcelConditionalFormattingDataBar
 			valueType,
 			0,
 			"",
-			eExcelConditionalFormattingRuleType.DataBar,
-			address,
-			priority,
-			worksheet,
-			node,
-			namespaceManager);
+			new ExcelConditionalFormattingCfvoContext(eExcelConditionalFormattingRuleType.DataBar, address, priority, worksheet, namespaceManager),
+			node);
 	}
 	#endregion Constructors
 	private const string _showValuePath = "d:dataBar/@showValue";

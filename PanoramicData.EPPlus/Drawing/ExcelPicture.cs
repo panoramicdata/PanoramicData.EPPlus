@@ -90,7 +90,7 @@ public sealed class ExcelPicture : ExcelDrawing
 		base(drawings, node, "xdr:pic/xdr:nvPicPr/xdr:cNvPr/@name")
 	{
 		var info = ImageHeaderReader.Read(imageBytes);
-		Create(node, imageBytes, info.ContentType, uriTemplate, info.Width, info.Height, info.HorizontalResolution, info.VerticalResolution, hyperlink);
+		Create(node, imageBytes, info.ContentType, uriTemplate, new PictureSize(info.Width, info.Height, info.HorizontalResolution, info.VerticalResolution), hyperlink);
 	}
 
 	/// <summary>
@@ -102,10 +102,12 @@ public sealed class ExcelPicture : ExcelDrawing
 		base(drawings, node, "xdr:pic/xdr:nvPicPr/xdr:cNvPr/@name")
 	{
 		var contentType = GetContentTypeFromBytes(imageBytes);
-		Create(node, imageBytes, contentType, "/xl/media/image{0}" + GetExtension(contentType), widthPixels, heightPixels, ImageHeaderInfo.DefaultDpi, ImageHeaderInfo.DefaultDpi, hyperlink);
+		Create(node, imageBytes, contentType, "/xl/media/image{0}" + GetExtension(contentType), new PictureSize(widthPixels, heightPixels, ImageHeaderInfo.DefaultDpi, ImageHeaderInfo.DefaultDpi), hyperlink);
 	}
 
-	private void Create(XmlNode node, byte[] imageBytes, string contentType, string uriTemplate, int widthPixels, int heightPixels, float horizontalDpi, float verticalDpi, Uri hyperlink)
+	private readonly record struct PictureSize(int WidthPixels, int HeightPixels, float HorizontalDpi, float VerticalDpi);
+
+	private void Create(XmlNode node, byte[] imageBytes, string contentType, string uriTemplate, PictureSize size, Uri hyperlink)
 	{
 		var picNode = node.OwnerDocument.CreateElement("xdr", "pic", ExcelPackage.schemaSheetDrawings);
 		node.InsertAfter(picNode, node.SelectSingleNode("xdr:to", NameSpaceManager));
@@ -136,11 +138,11 @@ public sealed class ExcelPicture : ExcelDrawing
 		}
 
 		ImageHash = ii.Hash;
-		_height = heightPixels;
-		_width = widthPixels;
+		_height = size.HeightPixels;
+		_width = size.WidthPixels;
 		EditAs = eEditAs.OneCell;
-		SetPixelWidth(widthPixels, horizontalDpi);
-		SetPixelHeight(heightPixels, verticalDpi);
+		SetPixelWidth(size.WidthPixels, size.HorizontalDpi);
+		SetPixelHeight(size.HeightPixels, size.VerticalDpi);
 		//Create relationship
 		node.SelectSingleNode("xdr:pic/xdr:blipFill/a:blip/@r:embed", NameSpaceManager).Value = relID;
 		Packaging.ZipPackage.Flush();
