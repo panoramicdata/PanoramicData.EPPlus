@@ -98,11 +98,7 @@ public class ExcelConditionalFormattingThreeColorScale
 			  ExcelConditionalFormattingConstants.Colors.CfvoMiddleValue,
 			  50,
 			  string.Empty,
-			  eExcelConditionalFormattingRuleType.ThreeColorScale,
-			  address,
-			  priority,
-			  worksheet,
-			  NameSpaceManager);
+			  new ExcelConditionalFormattingCfvoContext(eExcelConditionalFormattingRuleType.ThreeColorScale, address, priority, worksheet, NameSpaceManager));
 
 			HighValue = ExcelConditionalFormattingColorScaleValue.CreateDefaultHigh(eExcelConditionalFormattingRuleType.ThreeColorScale, address, priority, worksheet, NameSpaceManager);
 		}

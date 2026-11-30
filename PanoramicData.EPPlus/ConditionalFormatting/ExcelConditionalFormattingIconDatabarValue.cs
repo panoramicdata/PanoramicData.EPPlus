@@ -59,30 +59,23 @@ public class ExcelConditionalFormattingIconDataBarValue
 	/// <param name="type"></param>
 	/// <param name="value"></param>
 	/// <param name="formula"></param>
-	/// <param name="ruleType"></param>
-	/// <param name="address"></param>
-	/// <param name="priority"></param>
-	/// <param name="worksheet"></param>
+	/// <param name="context">The rule type, address, priority, worksheet and namespace manager of the rule</param>
 	/// <param name="itemElementNode">The cfvo (§18.3.1.11) node parent. Can be any of the following:
 	/// colorScale (§18.3.1.16); dataBar (§18.3.1.28); iconSet (§18.3.1.49)</param>
-	/// <param name="namespaceManager"></param>
 	internal ExcelConditionalFormattingIconDataBarValue(
 		eExcelConditionalFormattingValueObjectType type,
 		double value,
 		string formula,
-		eExcelConditionalFormattingRuleType ruleType,
-		ExcelAddress address,
-		int priority,
-		ExcelWorksheet worksheet,
-		XmlNode itemElementNode,
-		XmlNamespaceManager namespaceManager)
+		ExcelConditionalFormattingCfvoContext context,
+		XmlNode itemElementNode)
 		: this(
-		ruleType,
-		address,
-		worksheet,
+		context.RuleType,
+		context.Address,
+		context.Worksheet,
 		itemElementNode,
-		namespaceManager)
+		context.NamespaceManager)
 	{
+		var (ruleType, address, priority, _, _) = context;
 		Require.Argument(priority).IsInRange(1, int.MaxValue, "priority");
 
 		itemElementNode ??= ExcelConditionalFormattingValueObjectType.GetCfvoParentNode(_worksheet, ruleType, address, priority);
@@ -167,12 +160,8 @@ public class ExcelConditionalFormattingIconDataBarValue
 			type,
 			value,
 			formula,
-			ruleType,
-			address,
-			priority,
-			worksheet,
-			null,
-			namespaceManager)
+			new ExcelConditionalFormattingCfvoContext(ruleType, address, priority, worksheet, namespaceManager),
+			null)
 	{
 
 	}
@@ -198,12 +187,8 @@ public class ExcelConditionalFormattingIconDataBarValue
 			type,
 			0,
 			null,
-			ruleType,
-			address,
-			priority,
-			worksheet,
-			null,
-			namespaceManager)
+			new ExcelConditionalFormattingCfvoContext(ruleType, address, priority, worksheet, namespaceManager),
+			null)
 	{
 	}
 	#endregion Constructors

@@ -62,29 +62,22 @@ public class ExcelConditionalFormattingColorScaleValue
 	/// <param name="color"></param>
 	/// <param name="value"></param>
 	/// <param name="formula"></param>
-	/// <param name="ruleType"></param>
-	/// <param name="address"></param>
-	/// <param name="priority"></param>
-	/// <param name="worksheet"></param>
+	/// <param name="context">The rule type, address, priority, worksheet and namespace manager of the rule</param>
 	/// <param name="itemElementNode">The cfvo (§18.3.1.11) node parent. Can be any of the following:
 	/// colorScale (§18.3.1.16); dataBar (§18.3.1.28); iconSet (§18.3.1.49)</param>
-	/// <param name="namespaceManager"></param>
 	internal ExcelConditionalFormattingColorScaleValue(
 		eExcelConditionalFormattingValueObjectPosition position,
 		eExcelConditionalFormattingValueObjectType type,
 		Color color,
 		double value,
 		string formula,
-		eExcelConditionalFormattingRuleType ruleType,
-  ExcelAddress address,
-  int priority,
-		ExcelWorksheet worksheet,
-		XmlNode itemElementNode,
-		XmlNamespaceManager namespaceManager)
+		ExcelConditionalFormattingCfvoContext context,
+		XmlNode itemElementNode)
 		: base(
-			namespaceManager,
+			context.NamespaceManager,
 			itemElementNode)
 	{
+		var (ruleType, address, priority, worksheet, _) = context;
 		Require.Argument(priority).IsInRange(1, int.MaxValue, "priority");
 		Require.Argument(address).IsNotNull("address");
 		Require.Argument(worksheet).IsNotNull("worksheet");
@@ -123,34 +116,22 @@ public class ExcelConditionalFormattingColorScaleValue
 	/// <param name="color"></param>
 	/// <param name="value"></param>
 	/// <param name="formula"></param>
-	/// <param name="ruleType"></param>
-	/// <param name="priority"></param>
-	/// <param name="address"></param>
-	/// <param name="worksheet"></param>
-	/// <param name="namespaceManager"></param>
+	/// <param name="context">The rule type, address, priority, worksheet and namespace manager of the rule</param>
 	internal ExcelConditionalFormattingColorScaleValue(
 		eExcelConditionalFormattingValueObjectPosition position,
 		eExcelConditionalFormattingValueObjectType type,
 		Color color,
 		double value,
 		string formula,
-		eExcelConditionalFormattingRuleType ruleType,
-  ExcelAddress address,
-  int priority,
-		ExcelWorksheet worksheet,
-		XmlNamespaceManager namespaceManager)
+		ExcelConditionalFormattingCfvoContext context)
 		: this(
 			position,
 			type,
 			color,
 			value,
 			formula,
-			ruleType,
-	address,
-	priority,
-			worksheet,
-			null,
-			namespaceManager)
+			context,
+			null)
 	{
 	}
 
@@ -180,12 +161,8 @@ public class ExcelConditionalFormattingColorScaleValue
 			color,
 			0,
 			null,
-			ruleType,
-	address,
-	priority,
-			worksheet,
-			null,
-			namespaceManager)
+			new ExcelConditionalFormattingCfvoContext(ruleType, address, priority, worksheet, namespaceManager),
+			null)
 	{
 	}
 	internal static ExcelConditionalFormattingColorScaleValue CreateDefaultLow(
