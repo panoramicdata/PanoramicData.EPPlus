@@ -156,6 +156,8 @@ internal static class ConvertUtil
 			}
 		}
 	}
+	private static bool NeedsEncoding(char c, bool encodeTabCRLF) => c <= 0x1f && (encodeTabCRLF || (c != '\t' && c != '\n' && c != '\r'));
+
 	/// <summary>
 	/// Return true if preserve space attribute is set.
 	/// </summary>
@@ -169,7 +171,7 @@ internal static class ConvertUtil
 
 		for(var i = 0; i < t.Length; i++)
 		{
-			if (t[i] <= 0x1f && ((t[i] != '\t' && t[i] != '\n' && t[i] != '\r' && encodeTabCRLF == false) || encodeTabCRLF)) //Not Tab, CR or LF
+			if (NeedsEncoding(t[i], encodeTabCRLF)) //Not Tab, CR or LF
 			{
 				sb.AppendFormat("_x00{0}_", (t[i] < 0xf ? "0" : "") + ((int)t[i]).ToString("X"));
 			}
@@ -274,33 +276,38 @@ internal static class ConvertUtil
 		}
 
 		// if converting to nullable struct and input is blank string, return null
-		if (toNullableUnderlyingType != null && IsBlankString(value))
+		if (IsBlankForNullable(value, toNullableUnderlyingType))
 		{
 			return default;
 		}
 
 		toType = toNullableUnderlyingType ?? toType;
 
+		var special = ConvertDateOrDecimal(value, toType);
+		return special != null ? (T)special : (T)Convert.ChangeType(value, toType);
+	}
+
+	private static bool IsBlankForNullable(object value, Type nullableUnderlyingType) => nullableUnderlyingType != null && IsBlankString(value);
+
+	private static object ConvertDateOrDecimal(object value, Type toType)
+	{
 		var dateOrTime = ToDateOrTime(value, toType);
 		if (dateOrTime != null)
 		{
-			return (T)dateOrTime;
+			return dateOrTime;
 		}
 
-		if (toType == typeof(decimal))
+		if (toType != typeof(decimal))
 		{
-			if (value is double doubleValue)
-			{
-				return (T)(object)LegacyDecimal.FromDouble(doubleValue);
-			}
-
-			if (value is float floatValue)
-			{
-				return (T)(object)LegacyDecimal.FromSingle(floatValue);
-			}
+			return null;
 		}
 
-		return (T)Convert.ChangeType(value, toType);
+		return value switch
+		{
+			double doubleValue => (object)LegacyDecimal.FromDouble(doubleValue),
+			float floatValue => LegacyDecimal.FromSingle(floatValue),
+			_ => null,
+		};
 	}
 
 	private static Type GetNullableUnderlyingType(Type toType)

@@ -5,17 +5,17 @@ namespace OfficeOpenXml;
 
 internal static class ExcelDateTextFormatter
 {
-	internal static string GetDateText(DateTime d, string format, ExcelNumberFormatXml.ExcelFormatTranslator nf)
+	internal static string GetDateText(DateTime d, string format, ExcelFormatTranslator nf)
 	{
-		if (nf.SpecialDateFormat == ExcelNumberFormatXml.ExcelFormatTranslator.eSystemDateFormat.SystemLongDate)
+		if (nf.SpecialDateFormat == ExcelFormatTranslator.eSystemDateFormat.SystemLongDate)
 		{
 			return d.ToLongDateString();
 		}
-		else if (nf.SpecialDateFormat == ExcelNumberFormatXml.ExcelFormatTranslator.eSystemDateFormat.SystemLongTime)
+		else if (nf.SpecialDateFormat == ExcelFormatTranslator.eSystemDateFormat.SystemLongTime)
 		{
 			return d.ToLongTimeString();
 		}
-		else if (nf.SpecialDateFormat == ExcelNumberFormatXml.ExcelFormatTranslator.eSystemDateFormat.SystemShortDate)
+		else if (nf.SpecialDateFormat == ExcelFormatTranslator.eSystemDateFormat.SystemShortDate)
 		{
 			return d.ToShortDateString();
 		}
@@ -23,7 +23,7 @@ internal static class ExcelDateTextFormatter
 		return GetFormattedDateText(d, format, nf);
 	}
 
-	private static string GetFormattedDateText(DateTime d, string format, ExcelNumberFormatXml.ExcelFormatTranslator nf)
+	private static string GetFormattedDateText(DateTime d, string format, ExcelFormatTranslator nf)
 	{
 		if (format is "d" or "D")
 		{

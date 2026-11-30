@@ -68,15 +68,10 @@ public class TokenFactory : ITokenFactory
 		}
 
 		var tokenList = (IList<Token>)tokens;
-		//Address with worksheet-string before  /JK
-		if (token.StartsWith("!") && tokenList[tokenList.Count - 1].TokenType == TokenType.String)
+		var tokenAfterString = CreateTokenAfterString(tokenList, token);
+		if (tokenAfterString != null)
 		{
-			return CreateQuotedWorksheetAddressToken(tokenList, token);
-		}
-
-		if (tokens.Any() && tokens.Last().TokenType == TokenType.String)
-		{
-			return new Token(token, TokenType.StringContent);
+			return tokenAfterString;
 		}
 
 		if (!string.IsNullOrEmpty(token))
@@ -87,6 +82,22 @@ public class TokenFactory : ITokenFactory
 		return CreateLiteralToken(token)
 			?? CreateNamedToken(tokenList, token, worksheet)
 			?? CreateAddressToken(token);
+	}
+
+	private static Token CreateTokenAfterString(IList<Token> tokenList, string token)
+	{
+		//Address with worksheet-string before  /JK
+		if (token.StartsWith("!") && tokenList[tokenList.Count - 1].TokenType == TokenType.String)
+		{
+			return CreateQuotedWorksheetAddressToken(tokenList, token);
+		}
+
+		if (tokenList.Any() && tokenList.Last().TokenType == TokenType.String)
+		{
+			return new Token(token, TokenType.StringContent);
+		}
+
+		return null;
 	}
 
 	private static Token CreateQuotedWorksheetAddressToken(IList<Token> tokenList, string token)

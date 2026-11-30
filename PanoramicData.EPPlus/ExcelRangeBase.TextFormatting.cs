@@ -15,7 +15,7 @@ public partial class ExcelRangeBase
 
 		var styles = Worksheet.Workbook.Styles;
 		var nfID = styles.CellXfs[StyleID].NumberFormatId;
-		ExcelNumberFormatXml.ExcelFormatTranslator nf = null;
+		ExcelFormatTranslator nf = null;
 		for (var i = 0; i < styles.NumberFormats.Count; i++)
 		{
 			if (nfID == styles.NumberFormats[i].NumFmtId)
@@ -42,7 +42,7 @@ public partial class ExcelRangeBase
 		return FormatValue(v, nf, format, textFormat);
 	}
 
-	internal static string FormatValue(object v, ExcelNumberFormatXml.ExcelFormatTranslator nf, string format, string textFormat)
+	internal static string FormatValue(object v, ExcelFormatTranslator nf, string format, string textFormat)
 	{
 		if (IsNumericValue(v))
 		{
@@ -68,7 +68,7 @@ public partial class ExcelRangeBase
 
 	private static bool IsNumericValue(object v) => v is decimal || TypeCompat.IsPrimitive(v);
 
-	private static string FormatNumericValue(object v, ExcelNumberFormatXml.ExcelFormatTranslator nf, string format)
+	private static string FormatNumericValue(object v, ExcelFormatTranslator nf, string format)
 	{
 		double d;
 		try
@@ -93,6 +93,6 @@ public partial class ExcelRangeBase
 		return v.ToString();
 	}
 
-	private static string FormatNumber(double d, ExcelNumberFormatXml.ExcelFormatTranslator nf, string format)
+	private static string FormatNumber(double d, ExcelFormatTranslator nf, string format)
 		=> string.IsNullOrEmpty(nf.FractionFormat) ? d.ToString(format, nf.Culture) : nf.FormatFraction(d);
 }

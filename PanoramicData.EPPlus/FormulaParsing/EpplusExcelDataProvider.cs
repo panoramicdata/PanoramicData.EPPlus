@@ -390,7 +390,7 @@ public class EpplusExcelDataProvider : ExcelDataProvider
 	public override string GetFormat(object value, string format)
 	{
 		var styles = _package.Workbook.Styles;
-		ExcelNumberFormatXml.ExcelFormatTranslator ft = null;
+		ExcelFormatTranslator ft = null;
 		foreach (var f in styles.NumberFormats)
 		{
 			if (f.Format == format)
@@ -400,7 +400,7 @@ public class EpplusExcelDataProvider : ExcelDataProvider
 			}
 		}
 
-		ft ??= new ExcelNumberFormatXml.ExcelFormatTranslator(format, -1);
+		ft ??= new ExcelFormatTranslator(format, -1);
 
 		return ExcelRangeBase.FormatValue(value, ft, format, ft.NetFormat);
 	}
