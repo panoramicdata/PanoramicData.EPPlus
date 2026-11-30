@@ -1,4 +1,4 @@
-﻿internal partial class CellStoreColumns
+﻿internal static class CellStorePages
 {
 	internal static int SplitPage(ColumnIndex columnIndex, int pagePos)
 	{
@@ -16,7 +16,7 @@
 		var splitPos = 0;
 		for (var r = 0; r < page.RowCount; r++)
 		{
-			if (page.Rows[r].Index > PageSize)
+			if (page.Rows[r].Index > CellStoreColumns.PageSize)
 			{
 				splitPos = r;
 				break;
@@ -28,7 +28,7 @@
 
 		for (var r = 0; r < nextPage.RowCount; r++)
 		{
-			nextPage.Rows[r].Index = (short)(nextPage.Rows[r].Index - PageSize);
+			nextPage.Rows[r].Index = (short)(nextPage.Rows[r].Index - CellStoreColumns.PageSize);
 		}
 
 		columnIndex._pages[pagePos] = newPage;
@@ -45,23 +45,23 @@
 		return pagePos + 1;
 	}
 
-	private static void AdjustIndex(ColumnIndex columnIndex, int pagePos)
+	internal static void AdjustIndex(ColumnIndex columnIndex, int pagePos)
 	{
 		var page = columnIndex._pages[pagePos];
 		//First Adjust indexes
-		if (page.Offset + page.Rows[0].Index >= PageSize ||
-			page.Offset >= PageSize ||
-			page.Rows[0].Index >= PageSize)
+		if (page.Offset + page.Rows[0].Index >= CellStoreColumns.PageSize ||
+			page.Offset >= CellStoreColumns.PageSize ||
+			page.Rows[0].Index >= CellStoreColumns.PageSize)
 		{
 			page.Index++;
-			page.Offset -= PageSize;
+			page.Offset -= CellStoreColumns.PageSize;
 		}
-		else if (page.Offset + page.Rows[0].Index <= -PageSize ||
-				 page.Offset <= -PageSize ||
-				 page.Rows[0].Index <= -PageSize)
+		else if (page.Offset + page.Rows[0].Index <= -CellStoreColumns.PageSize ||
+				 page.Offset <= -CellStoreColumns.PageSize ||
+				 page.Rows[0].Index <= -CellStoreColumns.PageSize)
 		{
 			page.Index--;
-			page.Offset += PageSize;
+			page.Offset += CellStoreColumns.PageSize;
 		}
 	}
 

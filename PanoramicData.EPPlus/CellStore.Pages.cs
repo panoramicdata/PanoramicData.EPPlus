@@ -7,7 +7,7 @@
 		{
 			if (pageItem.RowCount == PageSizeMax) //Max size-->Split
 			{
-				pagePos = SplitPage(columnIndex, pagePos);
+				pagePos = CellStorePages.SplitPage(columnIndex, pagePos);
 				if (columnIndex._pages[pagePos - 1].RowCount > pos)
 				{
 					pagePos--;

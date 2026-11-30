@@ -67,10 +67,10 @@
 
 			if (page.Offset + page.Rows[page.RowCount - 1].Index >= PageSizeMax)   //Can not be larger than the max size of the page.
 			{
-				CellStoreColumns.AdjustIndex(column, pagePos);
+				CellStorePages.AdjustIndex(column, pagePos);
 				if (page.Offset + page.Rows[page.RowCount - 1].Index >= PageSizeMax)
 				{
-					pagePos = CellStoreColumns.SplitPage(column, pagePos);
+					pagePos = CellStorePages.SplitPage(column, pagePos);
 				}
 				//TODO: MoveRows to next page.
 			}
