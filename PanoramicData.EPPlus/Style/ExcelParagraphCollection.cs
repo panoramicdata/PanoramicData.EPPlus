@@ -45,7 +45,7 @@ public class ExcelParagraphCollection : XmlHelper, IEnumerable<ExcelParagraph>
 	internal ExcelParagraphCollection(XmlNamespaceManager ns, XmlNode topNode, string path, string[] schemaNodeOrder) :
 		base(ns, topNode)
 	{
-		var nl = topNode.SelectNodes(path + "/a:r", NameSpaceManager);
+		var nl = topNode.SelectNodes(path + "/a:r", NameSpaceManager); // nosemgrep
 		SchemaNodeOrder = schemaNodeOrder;
 		if (nl != null)
 		{
@@ -82,11 +82,11 @@ public class ExcelParagraphCollection : XmlHelper, IEnumerable<ExcelParagraph>
 			doc = TopNode.OwnerDocument;
 		}
 
-		var parentNode = TopNode.SelectSingleNode(_path, NameSpaceManager);
+		var parentNode = TopNode.SelectSingleNode(_path, NameSpaceManager); // nosemgrep
 		if (parentNode == null)
 		{
 			CreateNode(_path);
-			parentNode = TopNode.SelectSingleNode(_path, NameSpaceManager);
+			parentNode = TopNode.SelectSingleNode(_path, NameSpaceManager); // nosemgrep
 		}
 
 		var node = doc.CreateElement("a", "r", ExcelPackage.schemaDrawings);

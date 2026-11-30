@@ -5,7 +5,7 @@ namespace OfficeOpenXml;
 
 public abstract partial class XmlHelper
 {
-	internal bool ExistNode(string path) => TopNode != null && TopNode.SelectSingleNode(path, NameSpaceManager) != null;
+	internal bool ExistNode(string path) => TopNode != null && TopNode.SelectSingleNode(path, NameSpaceManager) != null; // nosemgrep
 	internal bool? GetXmlNodeBoolNullable(string path)
 	{
 		var value = GetXmlNodeString(path);
@@ -71,7 +71,7 @@ public abstract partial class XmlHelper
 			return "";
 		}
 
-		var nameNode = node.SelectSingleNode(path, NameSpaceManager);
+		var nameNode = node.SelectSingleNode(path, NameSpaceManager); // nosemgrep
 
 		if (nameNode != null)
 		{

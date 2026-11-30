@@ -1,6 +1,7 @@
 ﻿using OfficeOpenXml.Utils;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 
 namespace OfficeOpenXml;
@@ -60,14 +61,25 @@ public class ExcelProtectedRangeCollection : XmlHelper, IEnumerable<ExcelProtect
 
 	public bool Remove(ExcelProtectedRange item)
 	{
-		DeleteAllNode("d:protectedRanges/d:protectedRange[@name=" + ToXPathLiteral(item.Name) + " and @sqref=" + ToXPathLiteral(item.Address.Address) + "]");
+		var rangesNode = TopNode.SelectSingleNode("d:protectedRanges", NameSpaceManager);
+		var match = rangesNode?.SelectNodes("d:protectedRange", NameSpaceManager)
+			.OfType<XmlElement>()
+			.FirstOrDefault(element => IsSameRange(element, item));
+		match?.ParentNode.RemoveChild(match);
+
+		var removed = _baseList.Remove(item);
 		if (_baseList.Count == 0)
 		{
 			DeleteNode("d:protectedRanges");
 		}
 
-		return _baseList.Remove(item);
+		return removed;
 	}
+
+	// Compared in code rather than in an XPath predicate, so a name holding quotes cannot change the query.
+	private static bool IsSameRange(XmlElement element, ExcelProtectedRange item)
+		=> element.GetAttribute("name") == item.Name
+			&& element.GetAttribute("sqref") == SqRefUtility.ToSqRefAddress(item.Address.Address);
 
 	public int IndexOf(ExcelProtectedRange item) => _baseList.IndexOf(item);
 

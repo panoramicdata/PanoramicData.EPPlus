@@ -246,6 +246,55 @@ public class XPathInputTests
 		Assert.AreEqual("valAx", dataTable?.PreviousSibling?.LocalName);
 	}
 
+	[TestMethod]
+	public void ProtectedRange_RemoveOne_KeepsTheOthers()
+	{
+		using var package = new ExcelPackage();
+		var worksheet = package.Workbook.Worksheets.Add("Ranges");
+		var first = worksheet.ProtectedRanges.Add("First", new ExcelAddress("A1:A2"));
+		worksheet.ProtectedRanges.Add("Second", new ExcelAddress("B1:B2"));
+
+		Assert.IsTrue(worksheet.ProtectedRanges.Remove(first));
+
+		CollectionAssert.AreEqual(new[] { "Second" }, ProtectedRangeNames(worksheet));
+	}
+
+	[TestMethod]
+	public void ProtectedRange_NameWithMixedQuotes_IsRemoved()
+	{
+		using var package = new ExcelPackage();
+		var worksheet = package.Workbook.Worksheets.Add("Ranges");
+		var quoted = worksheet.ProtectedRanges.Add("O'Brien said \"hi\"", new ExcelAddress("A1:A2"));
+		worksheet.ProtectedRanges.Add("Other", new ExcelAddress("B1:B2"));
+
+		Assert.IsTrue(worksheet.ProtectedRanges.Remove(quoted));
+
+		CollectionAssert.AreEqual(new[] { "Other" }, ProtectedRangeNames(worksheet));
+	}
+
+	[TestMethod]
+	public void ProtectedRange_RemoveLast_DeletesTheContainer()
+	{
+		using var package = new ExcelPackage();
+		var worksheet = package.Workbook.Worksheets.Add("Ranges");
+		var only = worksheet.ProtectedRanges.Add("Only", new ExcelAddress("A1:B3"));
+
+		Assert.IsTrue(worksheet.ProtectedRanges.Remove(only));
+
+		var namespaces = new XmlNamespaceManager(worksheet.WorksheetXml.NameTable);
+		namespaces.AddNamespace("d", MainNamespace);
+		Assert.IsNull(worksheet.WorksheetXml.SelectSingleNode("//d:protectedRanges", namespaces));
+	}
+
+	private static string[] ProtectedRangeNames(ExcelWorksheet worksheet)
+	{
+		var namespaces = new XmlNamespaceManager(worksheet.WorksheetXml.NameTable);
+		namespaces.AddNamespace("d", MainNamespace);
+		return [.. worksheet.WorksheetXml.SelectNodes("//d:protectedRanges/d:protectedRange/@name", namespaces)
+			.Cast<XmlNode>()
+			.Select(node => node.Value)];
+	}
+
 	private static int CountCustomProperties(OfficeProperties properties)
 		=> properties.CustomPropertiesXml.DocumentElement.ChildNodes.Count;
 }

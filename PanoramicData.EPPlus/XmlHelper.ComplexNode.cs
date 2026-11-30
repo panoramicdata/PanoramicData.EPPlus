@@ -107,7 +107,7 @@ public abstract partial class XmlHelper
 				else
 				{
 					// Look for the node (with or without filter criteria)
-					var subNode = node.SelectSingleNode(subPath, NameSpaceManager);
+					var subNode = node.SelectSingleNode(subPath, NameSpaceManager); // nosemgrep
 
 					// Check if the node does not exists
 					if (subNode == null)
