@@ -66,7 +66,7 @@
 	{
 		var page = column._pages[pagePos];
 		var startRows = rows;
-		while (page != null && page.MinIndex >= fromRow && ((shift && page.MaxIndex < fromRow + rows) || (!shift && page.MaxIndex < fromRow + startRows)))
+		while (page != null && IsPageInDeletedRange(page, fromRow, rows, startRows, shift))
 		{
 			//Delete entire page.
 			var delSize = page.MaxIndex - page.MinIndex + 1;
@@ -80,29 +80,34 @@
 
 			if (shift)
 			{
-				for (var i = pagePos; i < column.PageCount; i++)
-				{
-					column._pages[i].Offset -= delSize;
-					if (column._pages[i].Offset <= -PageSize)
-					{
-						column._pages[i].Index--;
-						column._pages[i].Offset += PageSize;
-					}
-				}
+				ShiftPageOffsetsAfterDelete(column, pagePos, delSize);
 			}
 
-			if (column.PageCount > pagePos)
-			{
-				page = column._pages[pagePos];
-			}
-			else
+			if (column.PageCount <= pagePos)
 			{
 				//No more pages, return 0
 				return 0;
 			}
+
+			page = column._pages[pagePos];
 		}
 
 		return rows;
+	}
+
+	private static bool IsPageInDeletedRange(PageIndex page, int fromRow, int rows, int startRows, bool shift) => page.MinIndex >= fromRow && ((shift && page.MaxIndex < fromRow + rows) || (!shift && page.MaxIndex < fromRow + startRows));
+
+	private static void ShiftPageOffsetsAfterDelete(ColumnIndex column, int pagePos, int delSize)
+	{
+		for (var i = pagePos; i < column.PageCount; i++)
+		{
+			column._pages[i].Offset -= delSize;
+			if (column._pages[i].Offset <= -PageSize)
+			{
+				column._pages[i].Index--;
+				column._pages[i].Offset += PageSize;
+			}
+		}
 	}
 
 	private static void UpdateRowIndex(PageIndex page, int toPos, int rows)

@@ -33,43 +33,55 @@ internal partial class CellStoreColumns
 		}
 	}
 
+	// A negative binary search result is the complement of the position the item would be inserted at.
+	internal static int ToInsertionPoint(int position) => position < 0 ? ~position : position;
+
 	// rows is by ref: a shift on one column reduces the rows deleted from the following columns.
 	private void DeleteRowsInColumn(ColumnIndex column, int fromRow, ref int rows, bool shift, int pageFromRow)
 	{
-		var pagePos = column.GetPosition(fromRow);
-		if (pagePos < 0)
+		var pagePos = ToInsertionPoint(column.GetPosition(fromRow));
+		if (pagePos >= column.PageCount)
 		{
-			pagePos = ~pagePos;
+			return;
 		}
 
-		if (pagePos < column.PageCount)
+		var page = column._pages[pagePos];
+		if (shift && ShiftPageIntoDeletedRows(column, page, pagePos, fromRow, ref rows))
 		{
-			var page = column._pages[pagePos];
-			if (shift && page.RowCount > 0 && page.MinIndex > fromRow && page.MaxIndex >= fromRow + rows)
-			{
-				var o = page.MinIndex - fromRow;
-				if (o < rows)
-				{
-					rows -= o;
-					page.Offset -= o;
-					UpdatePageOffset(column, pagePos, o);
-				}
-				else
-				{
-					page.Offset -= rows;
-					UpdatePageOffset(column, pagePos, rows);
-					return;
-				}
-			}
-
-			if (page.RowCount > 0 && page.MinIndex <= fromRow + rows - 1 && page.MaxIndex >= fromRow) //The row is inside the page
-			{
-				DeleteRowsInPage(column, pagePos, fromRow, rows, shift);
-			}
-			else
-			{
-				UpdateOffsetsAfterDelete(column, pagePos, fromRow, rows, shift, pageFromRow);
-			}
+			return;
 		}
+
+		if (IsRowRangeInsidePage(page, fromRow, rows)) //The row is inside the page
+		{
+			DeleteRowsInPage(column, pagePos, fromRow, rows, shift);
+		}
+		else
+		{
+			UpdateOffsetsAfterDelete(column, pagePos, fromRow, rows, shift, pageFromRow);
+		}
+	}
+
+	private static bool IsRowRangeInsidePage(PageIndex page, int fromRow, int rows) => page.RowCount > 0 && page.MinIndex <= fromRow + rows - 1 && page.MaxIndex >= fromRow;
+
+	// Returns true when the deletion ends in the gap in front of the page, so nothing is left to delete.
+	private bool ShiftPageIntoDeletedRows(ColumnIndex column, PageIndex page, int pagePos, int fromRow, ref int rows)
+	{
+		if (page.RowCount <= 0 || page.MinIndex <= fromRow || page.MaxIndex < fromRow + rows)
+		{
+			return false;
+		}
+
+		var o = page.MinIndex - fromRow;
+		if (o < rows)
+		{
+			rows -= o;
+			page.Offset -= o;
+			UpdatePageOffset(column, pagePos, o);
+			return false;
+		}
+
+		page.Offset -= rows;
+		UpdatePageOffset(column, pagePos, rows);
+		return true;
 	}
 }

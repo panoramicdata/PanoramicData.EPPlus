@@ -23,48 +23,43 @@ internal partial class CellStoreColumns
 		}
 
 		var c = GetPosition(col);
-		if (c >= 0)
+		return c >= 0
+			? PrevCellInExistingColumn(ref row, ref col, c, minRow, minColPos, maxRow, maxColPos)
+			: PrevCellBetweenColumns(ref row, ref col, ~c, minRow, minColPos, maxRow, maxColPos);
+	}
+
+	private bool PrevCellInExistingColumn(ref int row, ref int col, int c, int minRow, int minColPos, int maxRow, int maxColPos)
+	{
+		if (c != 0)
 		{
-			if (c == 0)
-			{
-				if (col >= maxColPos)
-				{
-					return false;
-				}
-
-				if (row == minRow)
-				{
-					return false;
-				}
-
-				row--;
-				col = maxColPos;
-				return PrevCell(ref row, ref col, minRow, minColPos, maxRow, maxColPos);
-			}
-			else
-			{
-				return GetPrevCellInColumn(ref row, ref col, c, minRow, minColPos, maxColPos);
-			}
+			return GetPrevCellInColumn(ref row, ref col, c, minRow, minColPos, maxColPos);
 		}
-		else
+
+		if (col >= maxColPos || row == minRow)
 		{
-			c = ~c;
-			if (c == 0)
-			{
-				if (col >= maxColPos || row <= 0)
-				{
-					return false;
-				}
-
-				col = maxColPos;
-				row--;
-				return PrevCell(ref row, ref col, minRow, minColPos, maxRow, maxColPos);
-			}
-			else
-			{
-				return GetPrevCellInColumn(ref row, ref col, c, minRow, minColPos, maxColPos);
-			}
+			return false;
 		}
+
+		row--;
+		col = maxColPos;
+		return PrevCell(ref row, ref col, minRow, minColPos, maxRow, maxColPos);
+	}
+
+	private bool PrevCellBetweenColumns(ref int row, ref int col, int c, int minRow, int minColPos, int maxRow, int maxColPos)
+	{
+		if (c != 0)
+		{
+			return GetPrevCellInColumn(ref row, ref col, c, minRow, minColPos, maxColPos);
+		}
+
+		if (col >= maxColPos || row <= 0)
+		{
+			return false;
+		}
+
+		col = maxColPos;
+		row--;
+		return PrevCell(ref row, ref col, minRow, minColPos, maxRow, maxColPos);
 	}
 	[SuppressMessage("Major Bug", "S2234:Arguments should be passed in the same order as the method parameters", Justification = "Upstream EPPlus behaviour; reordering the recursive call would change enumeration results.")]
 	internal bool GetPrevCell(ref int row, ref int colPos, int startRow, int startColPos, int endColPos)
@@ -73,72 +68,62 @@ internal partial class CellStoreColumns
 		{
 			return false;
 		}
-		else
+
+		if (--colPos >= startColPos)
 		{
-			if (--colPos >= startColPos)
-			{
-				var r = _columnIndex[colPos].GetNextRow(row);
-				if (r == row) //Exists next Row
-				{
-					return true;
-				}
-				else
-				{
-					int minRow, minCol;
-					if (r > row && r >= startRow)
-					{
-						minRow = r;
-						minCol = colPos;
-					}
-					else
-					{
-						minRow = int.MaxValue;
-						minCol = 0;
-					}
-
-					var c = colPos - 1;
-					if (c >= startColPos && FindRowInColumnsBackward(row, startRow, c, startColPos, ref colPos, ref minRow, ref minCol))
-					{
-						return true;
-					}
-
-					if (row > startRow)
-					{
-						c = endColPos;
-						row--;
-						if (FindRowInColumnsBackward(row, startRow, c, colPos + 1, ref colPos, ref minRow, ref minCol))
-						{
-							return true;
-						}
-					}
-
-					if (minRow == int.MaxValue || startRow < minRow)
-					{
-						return false;
-					}
-					else
-					{
-						row = minRow;
-						colPos = minCol;
-						return true;
-					}
-				}
-			}
-			else
-			{
-				colPos = ColumnCount;
-				row--;
-				if (row < startRow)
-				{
-					Reset();
-					return false;
-				}
-				else
-				{
-					return GetPrevCell(ref colPos, ref row, startRow, startColPos, endColPos);
-				}
-			}
+			return FindPrevCellFromColumn(ref row, ref colPos, startRow, startColPos, endColPos);
 		}
+
+		colPos = ColumnCount;
+		row--;
+		if (row < startRow)
+		{
+			Reset();
+			return false;
+		}
+
+		return GetPrevCell(ref colPos, ref row, startRow, startColPos, endColPos);
+	}
+
+	private bool FindPrevCellFromColumn(ref int row, ref int colPos, int startRow, int startColPos, int endColPos)
+	{
+		var r = _columnIndex[colPos].GetNextRow(row);
+		if (r == row) //Exists next Row
+		{
+			return true;
+		}
+
+		var (minRow, minCol) = r > row && r >= startRow ? (r, colPos) : (int.MaxValue, 0);
+		if (SearchPrevCellBackward(ref row, ref colPos, startRow, startColPos, endColPos, ref minRow, ref minCol))
+		{
+			return true;
+		}
+
+		if (minRow == int.MaxValue || startRow < minRow)
+		{
+			return false;
+		}
+
+		row = minRow;
+		colPos = minCol;
+		return true;
+	}
+
+	private bool SearchPrevCellBackward(ref int row, ref int colPos, int startRow, int startColPos, int endColPos, ref int minRow, ref int minCol)
+	{
+		var c = colPos - 1;
+		if (c >= startColPos && FindRowInColumnsBackward(row, startRow, c, startColPos, ref colPos, ref minRow, ref minCol))
+		{
+			return true;
+		}
+
+		if (row > startRow)
+		{
+			row--;
+			return FindRowInColumnsBackward(row, startRow, endColPos, colPos + 1, ref colPos, ref minRow, ref minCol);
+		}
+
+		return false;
 	}
 
 	private bool FindRowInColumnsBackward(int row, int startRow, int c, int lowestColPos, ref int colPos, ref int minRow, ref int minCol)

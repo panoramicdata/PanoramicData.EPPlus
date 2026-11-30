@@ -58,67 +58,59 @@ internal partial class CellStoreColumns
 		{
 			return false;
 		}
-		else
+
+		if (++colPos < ColumnCount && colPos <= endColPos)
 		{
-			if (++colPos < ColumnCount && colPos <= endColPos)
+			return FindNextCellFromColumn(ref row, ref colPos, startColPos, endRow, endColPos);
+		}
+
+		if (colPos <= startColPos || row >= endRow)
+		{
+			return false;
+		}
+
+		colPos = startColPos - 1;
+		row++;
+		return GetNextCell(ref row, ref colPos, startColPos, endRow, endColPos);
+	}
+
+	private bool FindNextCellFromColumn(ref int row, ref int colPos, int startColPos, int endRow, int endColPos)
+	{
+		var r = _columnIndex[colPos].GetNextRow(row);
+		if (r == row) //Exists next Row
+		{
+			return true;
+		}
+
+		int minRow = int.MaxValue, minCol = 0;
+		if (r > row)
+		{
+			minRow = r;
+			minCol = colPos;
+		}
+
+		if (FindRowInColumnsForward(row, colPos + 1, endColPos, ref colPos, ref minRow, ref minCol))
+		{
+			return true;
+		}
+
+		if (row < endRow)
+		{
+			row++;
+			if (FindRowInEarlierColumns(row, startColPos, endRow, ref colPos, ref minRow, ref minCol))
 			{
-				var r = _columnIndex[colPos].GetNextRow(row);
-				if (r == row) //Exists next Row
-				{
-					return true;
-				}
-				else
-				{
-					int minRow, minCol;
-					if (r > row)
-					{
-						minRow = r;
-						minCol = colPos;
-					}
-					else
-					{
-						minRow = int.MaxValue;
-						minCol = 0;
-					}
-
-					if (FindRowInColumnsForward(row, colPos + 1, endColPos, ref colPos, ref minRow, ref minCol))
-					{
-						return true;
-					}
-
-					if (row < endRow)
-					{
-						row++;
-						if (FindRowInEarlierColumns(row, startColPos, endRow, ref colPos, ref minRow, ref minCol))
-						{
-							return true;
-						}
-					}
-
-					if (minRow == int.MaxValue || minRow > endRow)
-					{
-						return false;
-					}
-					else
-					{
-						row = minRow;
-						colPos = minCol;
-						return true;
-					}
-				}
-			}
-			else
-			{
-				if (colPos <= startColPos || row >= endRow)
-				{
-					return false;
-				}
-
-				colPos = startColPos - 1;
-				row++;
-				return GetNextCell(ref row, ref colPos, startColPos, endRow, endColPos);
+				return true;
 			}
 		}
+
+		if (minRow == int.MaxValue || minRow > endRow)
+		{
+			return false;
+		}
+
+		row = minRow;
+		colPos = minCol;
+		return true;
 	}
 
 	private bool GetNextCellInColumn(ref int row, ref int col, int c, int minColPos, int maxRow, int maxColPos)
