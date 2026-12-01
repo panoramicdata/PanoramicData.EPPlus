@@ -144,7 +144,8 @@ internal partial class EncryptedPackageHandler
 		{
 			var decryptKey = Aes.Create();
 			decryptKey.KeySize = encryptionInfo.Header.KeySize;
-			decryptKey.Mode = CipherMode.ECB; // nosemgrep: ECB is mandated by MS-OFFCRYPTO standard encryption
+			// MS-OFFCRYPTO standard encryption mandates ECB.
+			decryptKey.Mode = CipherMode.ECB; // nosemgrep
 			decryptKey.Padding = PaddingMode.None;
 
 			var key = GetPasswordHashBinary(password, encryptionInfo);
@@ -182,7 +183,8 @@ internal partial class EncryptedPackageHandler
 	{
 		var decryptKey = Aes.Create();
 		decryptKey.KeySize = encryptionInfo.Header.KeySize;
-		decryptKey.Mode = CipherMode.ECB;
+		// MS-OFFCRYPTO standard encryption mandates ECB.
+		decryptKey.Mode = CipherMode.ECB; // nosemgrep
 		decryptKey.Padding = PaddingMode.None;
 
 		var decryptor = decryptKey.CreateDecryptor(
@@ -249,7 +251,8 @@ internal partial class EncryptedPackageHandler
 		var decryptKey = GetEncryptionAlgorithm(encr);
 		decryptKey.BlockSize = encr.BlockSize << 3;
 		decryptKey.KeySize = encr.KeyBits;
-		decryptKey.Mode = CipherMode.CBC; // nosemgrep: CBC is mandated by MS-OFFCRYPTO agile encryption
+		// MS-OFFCRYPTO agile encryption mandates CBC.
+		decryptKey.Mode = CipherMode.CBC; // nosemgrep
 		decryptKey.Padding = PaddingMode.Zeros;
 
 		var decryptor = decryptKey.CreateDecryptor(

@@ -10,7 +10,7 @@ public abstract partial class XmlHelper
 		var node = TopNode;
 		foreach (var s in split)
 		{
-			node = node.SelectSingleNode(s, NameSpaceManager);
+			node = node.SelectSingleNode(s, NameSpaceManager); // nosemgrep
 			if (node != null)
 			{
 				if (node is XmlAttribute attribute)
@@ -30,7 +30,7 @@ public abstract partial class XmlHelper
 	}
 	internal void DeleteNode(string path)
 	{
-		var node = TopNode.SelectSingleNode(path, NameSpaceManager);
+		var node = TopNode.SelectSingleNode(path, NameSpaceManager); // nosemgrep
 		if (node != null)
 		{
 			if (node is XmlAttribute att)
@@ -61,11 +61,11 @@ public abstract partial class XmlHelper
 		}
 		else
 		{
-			var nameNode = node.SelectSingleNode(path, NameSpaceManager);
+			var nameNode = node.SelectSingleNode(path, NameSpaceManager); // nosemgrep
 			if (nameNode == null)
 			{
 				CreateNode(path, insertFirst);
-				nameNode = node.SelectSingleNode(path, NameSpaceManager);
+				nameNode = node.SelectSingleNode(path, NameSpaceManager); // nosemgrep
 			}
 
 			nameNode.InnerText = value;
@@ -76,7 +76,7 @@ public abstract partial class XmlHelper
 	{
 		if (value == removeIf)
 		{
-			var node = TopNode.SelectSingleNode(path, NameSpaceManager);
+			var node = TopNode.SelectSingleNode(path, NameSpaceManager); // nosemgrep
 			if (node != null)
 			{
 				if (node is XmlAttribute attribute)

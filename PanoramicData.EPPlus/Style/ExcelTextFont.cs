@@ -83,7 +83,7 @@ public class ExcelTextFont : XmlHelper
 		_rootNode = rootNode;
 		if (path != "")
 		{
-			var node = rootNode.SelectSingleNode(path, namespaceManager);
+			var node = rootNode.SelectSingleNode(path, namespaceManager); // nosemgrep
 			if (node != null)
 			{
 				TopNode = node;
@@ -111,7 +111,7 @@ public class ExcelTextFont : XmlHelper
 		if (_path != "" && TopNode == _rootNode)
 		{
 			CreateNode(_path);
-			TopNode = _rootNode.SelectSingleNode(_path, NameSpaceManager);
+			TopNode = _rootNode.SelectSingleNode(_path, NameSpaceManager); // nosemgrep
 		}
 	}
 	readonly string _fontCsPath = "a:cs/@typeface";

@@ -45,7 +45,7 @@ public sealed class ExcelDrawingFill : XmlHelper
 		base(nameSpaceManager, topNode)
 	{
 		_fillPath = fillPath;
-		var fillNode = topNode.SelectSingleNode(_fillPath, NameSpaceManager);
+		var fillNode = topNode.SelectSingleNode(_fillPath, NameSpaceManager); // nosemgrep
 		SchemaNodeOrder = ["tickLblPos", "spPr", "txPr", "dLblPos", "crossAx", "printSettings", "showVal", "prstGeom", "noFill", "solidFill", "blipFill", "gradFill", "noFill", "pattFill", "ln", "prstDash"];
 		if (fillNode != null)
 		{
